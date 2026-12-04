@@ -1,3 +1,3 @@
-nrw_http_requests_total{method="GET",route="/queue",status="200"} 5082.0
-nrw_http_request_duration_seconds_count{method="GET",route="/queue"} 5082.0
-nrw_http_request_duration_seconds_sum{method="GET",route="/queue"} 48.13129131199534
+nrw_http_requests_total{method="GET",route="/queue",status="200"} 5238.0
+nrw_http_request_duration_seconds_count{method="GET",route="/queue"} 5238.0
+nrw_http_request_duration_seconds_sum{method="GET",route="/queue"} 15.59173917000885
