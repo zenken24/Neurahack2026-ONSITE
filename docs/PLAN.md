@@ -21,6 +21,9 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 | T7 FastAPI on mock data (`server/api`) | B | **DONE.** `/queue`, `/dma/{id}`, `/dma/{id}/reports`, `/crews`, `/health`; queue falls back to `web/mock.json` until `intel.rank` exists |
 | T8 Queue UI + detail page (`web/`) | B | **DONE.** queue, evidence card, signals-disagree box, sparkline, reports table, Bangla alert, ops strip |
 | T9 Case model + transitions + audit | B | **DONE.** SQLite, state machine, 409 on illegal transition, audit notes redacted; 6 API tests |
+| T4 Role 2 hydraulic (`server/intel/hydraulic.py`) | A | **DONE.** feed discount live 1.0 / stale 0.4 / offline 0.1 |
+| T5 Role 4 impact + AHP + crew suggestions (`server/intel/impact.py`) | A | **DONE.** AHP consistency ratio ≈ 0 |
+| T6 DS fusion + policy F1–F9, EN/BN templates, `rank()` (`fusion.py`, `explain.py`, `state.py`, `ranker.py`) | A | **DONE.** `server.intel.rank` is live; scenarios A–E replay via `apply_scenario` |
 | Everything else | A/B | TODO (see section 6) |
 
 ---
@@ -164,6 +167,7 @@ RoleOutput(role, dma_id, score: 0..1, confidence: 0..1,
 Every fusion decision is logged as an event: `{dma_id, rules_fired, inputs, output, policy_version}`.
 
 ### 4b. Acceptance targets (prototype check on the real Data_Pack; assert in tests/replay)
+**Status:** built. `server/tests/test_fusion_rank.py` asserts the *relationships* below (order, review flags, rules fired, confidence caps), not the decimals; our DS mappings differ slightly from the prototype (e.g. B: belief 0.13, K 0.19, confidence 0.45; C: GUL-014 0.58, MDP-007 0.45; base queue MDP-007 0.765 > GUL-014 0.711).
 The baseline in the prototype is the first observed day per DMA; values for JTR-002 and E depend on the generated history and may shift.
 
 | Case | Belief | Plausibility | K | Confidence | Review | Next step |

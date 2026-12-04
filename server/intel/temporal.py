@@ -22,7 +22,7 @@ ROLE_VERSION = 'temporal-v1.0'
 BASE_DAYS = 28
 MIN_BASE_DAYS = 7
 BAD_FLAGS = {'stale', 'estimated', 'interpolated'}
-STALE_AFTER_H = 48            # latest observation older than this vs as_of -> degraded
+STALE_AFTER_H = 72            # daily data: two missed readings tolerated; older than this vs as_of -> degraded
 NF_UPLIFT_MIN = 0.10          # +10% night flow before it counts as a pattern
 NF_Z_MIN = 3.0
 SURGE_MIN = 0.08              # +8% metered AND inflow = demand surge

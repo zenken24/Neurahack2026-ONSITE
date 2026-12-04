@@ -65,6 +65,16 @@ Returns `{role_outputs: RoleOutput[] (one per DMA), patterns: {dma_id: [pattern]
 ### Ingest: `server.ingest.validate.ingest_source(source, df, dma_ids, partial=False)`
 Sources: `dma_metrics`, `work_orders`, `pressure_events`. Returns `{accepted, rejected[{row, reason}], rows, labels}`; `api_result()` gives the exact `POST /ingest/{source}` body. `labels` (ground_truth_tag) is for offline validation only.
 
+### Fusion, `rank()` and replay (A, T4–T6)
+- `from server import intel; intel.rank(state, as_of)` -> `QueueItem[]`. `state` may be an `intel.State` (`intel.load_state()`), or any object (the platform's): it then uses `state.intel_state` if set, else a cached base State, plus `state.extra_reports` (CSV paths), and `state.disabled` / `state.failed_roles` (set of role names, the `/admin/fail` switches).
+- Replay: `st, as_of = intel.apply_scenario(intel.load_state(), 'a'..'e')` returns a NEW state and the scenario clock (`SCENARIO_CLOCK`). Scenario E also appends the work-order merge (status change, closure time, resolution code, notes, preserved owner) to `state.audit`; B copies it into the case audit.
+- `intel.rank_detail(state, as_of)` -> `{queue, roles (role -> dma_id -> RoleOutput), extra (reports result incl. annotated rows, impact details), as_of, audit}` for `GET /dma/{id}`.
+- **Additive fields (B may ignore):** `QueueItem.explanation` = `{pattern, evidence[], impact, next_step, caveat[], alternatives_considered[], human_must_decide, belief, plausibility, conflict_K}`.
+- `factors` keys: `belief, plausibility, uncertainty, conflict_K, rules_fired, confidence_label (high|medium|low), action_kind, queue_state, crew_suggestion, pressure_sensor, ranker (ahp|fallback), exposure{}, mass{role: {raw, reliability, discounted}}`, plus evidence-derived numbers (`night_flow_uplift_pct`, `wo_id`, `wo_age_days`, `unique_reports_6h`, ...).
+- `queue_state`: `dispatchable` (a SUGGESTED crew in `crew_suggestion`; a human assigns) | `queued - capacity` | `queued - no crew on shift` | `queued - no crew of this type` | `review_first` | `no_crew_action`.
+- `freshness.pressure_status` stays `live|stale|offline`. A DMA with **no pressure sensor** is shown as `offline` with `last_live_at: null`, `factors.pressure_sensor=false` and a caveat (rule F9, confidence capped at 0.49).
+- Rules: F1 reports vs flat metrics, F2 stale/offline, F3 billing artefact, F4 agreement, F5 multi-cause, F6 role down, F7 confidence < 0.5 -> review, F8 crew slots, F9 no pressure sensor.
+
 ---
 
 ## b) HTTP API (FastAPI, owner B)

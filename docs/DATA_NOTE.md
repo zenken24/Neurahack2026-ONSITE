@@ -25,3 +25,10 @@ Anchored on the DMA's first observed day: metered consumption with a small weekl
 - Daily data cannot see intra-day patterns or distinguish a leak from a night-time industrial user.
 - Night-flow-based excess loss (`excess_loss_kl_day_est` = Δnight flow × 24) is a rough estimate, not a measured loss.
 - No pipe topology, so nothing here locates a leak; it only says a DMA shows an unusual pattern that needs verification.
+
+## Model parameters set by hand (T4-T6)
+- Hydraulic score = 0.40 pressure event + 0.40 work order + 0.20 inflow-vs-metered gap; nominal pressure 150 kPa (assumption: the three sample events are 128-155 kPa); work-order age saturates at 14 days. Not fitted: there are only 3 pressure events and 4 work orders, so any learned weight would be fiction.
+- Fusion mass tables (`server/intel/fusion.py`): temporal L = min(0.95, 1.6 x score); billing artefact -> N 0.8; clean baseline -> N = 0.75 x (1 - score); demand surge only -> N 0.5; hydraulic L = min(0.9, 1.4 x score), N only for a confirmed repair (0.6); reports L = min(0.8, 1.2 x score), no reports = vacuous. These are judgement calls, documented, and tested through relationships (order, caps, review flags), not exact decimals.
+- AHP importance levels belief 5 : excess loss 3 : critical sites 2.5 : SLA 2 : population 1 (consistency ratio < 0.1, tested).
+- Crew assignment is a suggestion for a human; only `CREW-N1` is available at the 2025-12-01 evening clock, with 2 slots.
+- Limitation: sensors exist for only 4 of 8 DMAs, so the other four always show capped confidence (rule F9).

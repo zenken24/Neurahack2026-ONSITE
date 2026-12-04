@@ -13,3 +13,8 @@ HH:MM — who — what — why
 12:06 — B — CONTRACT: added GET /crews — case panel needs crews.csv for the assign dropdown
 12:06 — B — audit ts = wall clock (when the human acted); ranking/roles still use the scenario as_of — audit records real human actions, data clock is 2025
 12:06 — B — added fastapi, uvicorn, pydantic, httpx to server/requirements.txt — httpx is required by FastAPI's TestClient
+12:19 — A — T4 hydraulic role: hybrid score, hand-set weights, feed discount applied to confidence — only 3 pressure events/4 WOs, nothing to learn from
+12:19 — A — T5 impact: AHP (CR<0.1) + greedy crew SUGGESTION + fallback ranker — ranking factors explicit; humans assign
+12:19 — A — T6 fusion: Dempster-Shafer + rules F1-F9 (F9 = no pressure sensor, conf cap 0.49) — DS gives belief/plausibility/K; F9 follows PDF 'missing data -> low confidence'
+12:19 — A — CONTRACT.md: rank/replay API, QueueItem.explanation (additive), pressure_status 'offline' for no-sensor DMAs — keeps B's enum; tell B
+12:19 — A — module renamed rank.py -> ranker.py — a submodule named rank shadowed the exported intel.rank function
