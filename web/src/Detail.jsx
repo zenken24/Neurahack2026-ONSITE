@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { getDma, getDmaReports } from './api.js'
 import { fmtTs } from './App.jsx'
+import { ROLE_LABEL, verdict } from './plain.js'
 import { ConfChip } from './Queue.jsx'
 import CasePanel from './CasePanel.jsx'
 
@@ -60,8 +61,15 @@ function disagreements(item) {
 
 function PriorityCard({ item }) {
   const conflicts = disagreements(item)
+  const v = verdict(item)
+  const nFactors = Object.keys(item.factors).filter((k) => !['mass', 'exposure', 'crew_suggestion', 'queue_state'].includes(k)).length
   return (
     <div className="card priority">
+      <div className={`summary tone-box-${v.tone}`}>
+        <div className={`verdict big tone-${v.tone}`}>{v.title}</div>
+        <p>{v.why}</p>
+        <p className="next-big"><span className="muted">Suggested next step:</span> {item.next_step}</p>
+      </div>
       <div className="card-head">
         <h3>PRIORITY CASE: {item.dma_id} | Rank #{item.rank}</h3>
         <div>
@@ -70,8 +78,8 @@ function PriorityCard({ item }) {
         </div>
       </div>
       <dl>
-        <dt>Pattern</dt><dd>{item.patterns.map((p) => p.type.replaceAll('_', ' ')).join(' + ') || '–'}</dd>
-        <dt>Evidence</dt>
+        <dt>What we noticed</dt><dd>{item.patterns.map((p) => p.type.replaceAll('_', ' ')).join(' + ') || '–'}</dd>
+        <dt>Evidence from the data</dt>
         <dd>
           <ul className="evlist">
             {uniqueEvidence(item.patterns).map((e, i) => (
@@ -83,22 +91,22 @@ function PriorityCard({ item }) {
             ))}
           </ul>
         </dd>
-        <dt>Ranking factors</dt>
-        <dd className="kv">{Object.entries(item.factors).filter(([k]) => !['mass', 'exposure', 'crew_suggestion', 'queue_state'].includes(k)).map(([k, v]) => <span key={k}><code>{k}</code> {fmtVal(v)}</span>)}</dd>
-        <dt>Impact</dt>
+        <dt>Technical numbers</dt>
+        <dd><details><summary>show the {nFactors} numbers behind the ranking</summary><div className="kv">{Object.entries(item.factors).filter(([k]) => !['mass', 'exposure', 'crew_suggestion', 'queue_state'].includes(k)).map(([k, v]) => <span key={k}><code>{k}</code> {fmtVal(v)}</span>)}</div></details></dd>
+        <dt>Why it matters</dt>
         <dd>
           {item.impact.nrw_band_kl_day.length === 2 && <>{item.factors?.belief >= 0.3 ? 'Suspected loss band' : 'Size if a loss were real'} {item.impact.nrw_band_kl_day[0]}–{item.impact.nrw_band_kl_day[1]} kL/day. </>}
           {item.impact.critical_sites_400m.length
             ? item.impact.critical_sites_400m.map((s) => `${s.site_type} "${s.name}" (${s.distance_m ?? '?'} m)`).join('; ') + ' within 400 m'
             : 'No critical sites within 400 m'}
         </dd>
-        <dt>Next step</dt>
+        <dt>Next step (full)</dt>
         <dd className="next">
           {item.next_step}
           {item.factors.queue_state && <span className="chip chip-frozen" style={{ marginLeft: 8 }}>{item.factors.queue_state}</span>}
           {item.factors.crew_suggestion && <span className="muted"> · suggested crew {fmtVal(item.factors.crew_suggestion)} (human assigns)</span>}
         </dd>
-        <dt>Caveats</dt>
+        <dt>Cautions</dt>
         <dd>{item.caveats.length ? <ul>{item.caveats.map((c, i) => <li key={i}>{c}</li>)}</ul> : '–'}</dd>
         {item.rank_frozen_at && <><dt>Rank frozen</dt><dd>{fmtTs(item.rank_frozen_at)}</dd></>}
       </dl>
@@ -128,11 +136,11 @@ function PriorityCard({ item }) {
 function RoleTable({ outputs }) {
   return (
     <table className="roles">
-      <thead><tr><th>Role</th><th>Score</th><th>Conf.</th><th>Status</th><th>Flags</th><th>Version</th></tr></thead>
+      <thead><tr><th>Analysis</th><th title="how suspicious this analysis finds the area">Suspicion</th><th title="how sure this analysis is">Sureness</th><th>Status</th><th>Notes</th><th>Version</th></tr></thead>
       <tbody>
         {outputs.map((o) => (
           <tr key={o.role} className={o.status !== 'ok' ? 'row-warn' : ''}>
-            <td>{o.role}</td><td>{o.score.toFixed(2)}</td><td>{o.confidence.toFixed(2)}</td>
+            <td>{ROLE_LABEL[o.role] || o.role}</td><td>{o.score.toFixed(2)}</td><td>{o.confidence.toFixed(2)}</td>
             <td>{o.status}</td><td>{o.flags.join(', ') || '–'}</td><td className="muted">{o.version}</td>
           </tr>
         ))}
@@ -199,13 +207,13 @@ export default function Detail({ dmaId, item, offline, dbDown, tick, onChanged }
       {dma && (
         <>
           <div className="grid2">
-            <div className="card"><h3>Night flow</h3><Sparkline metrics={dma.timeline.metrics} /></div>
-            <div className="card"><h3>Role outputs</h3><RoleTable outputs={dma.role_outputs} /></div>
+            <div className="card"><h3>Night flow (water use at night: a rise can mean a leak)</h3><Sparkline metrics={dma.timeline.metrics} /></div>
+            <div className="card"><h3>What each analysis says</h3><RoleTable outputs={dma.role_outputs} /></div>
           </div>
           <CasePanel dmaId={dmaId} cases={dma.cases} defaultNextStep={item?.next_step} readOnly={dbDown}
                      crewSuggestion={item?.factors?.crew_suggestion}
                      onChanged={() => { load(); onChanged() }} />
-          <div className="card"><h3>Citizen reports</h3><Reports data={reports} item={item} /></div>
+          <div className="card"><h3>Citizen reports (duplicates are grouped)</h3><Reports data={reports} item={item} /></div>
         </>
       )}
     </section>
