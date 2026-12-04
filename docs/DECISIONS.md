@@ -22,3 +22,9 @@ HH:MM — who — what — why
 12:33 — A — CLI `python -m server.ingest.cli ingest|scenario|validate` — PDF section 9 asks for a documented CLI/API/watcher for scenarios
 12:33 — A — Scenario D 12-03 (heat tag) judged correct when the surge is named and the earlier leak is still flagged — multi-cause, shown unadjusted as 1 FP in VALIDATION.md
 12:33 — A — ARCHITECTURE.md + RESPONSIBLE_DESIGN.md added — deliverables 3 and 6 of section 13
+12:38 — B — T10 wired real intel.rank_detail; /queue serves a cached ranking recomputed on replay/ingest/toggle — rank takes ~80 ms, keeps GET /queue fast for the load test
+12:38 — B — model down → serve LAST GOOD ranking (all review_required + caveat), mock only if intel cannot load — showing mock data as real after a failure would be misleading
+12:38 — B — Scenario E work-order merge closes the DMA's open case as actor system:work_order_update, owner preserved (creates a case owned by the WO owner if none) — §9 "Case closed in audit"
+12:38 — B — CONTRACT: added GET /map, POST /scenarios/reset, GET /cases/export.csv, GET /admin/fail, /admin/fail/{role|model|db}?on=, X-Queue-Source header; QueueItem allows A's extra fields — T11/T12 needs, additive only
+12:38 — B — T13: api image runs as non-root, chmod a+rX (host dirs are 700); web = vite build + vite preview with /api proxy; Prometheus behind --profile observability — no nginx needed, stays in approved stack
+12:38 — B — test_health rewritten: MDP-007 offline only after Scenario C replay (real rank() baseline has it live) — old test assumed mock data

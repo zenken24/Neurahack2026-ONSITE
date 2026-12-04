@@ -37,7 +37,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [x] R10 (§6): "Mandatory | Operator-facing application (working UI; not submission by notebook alone)" — Operator app & case workflow (20) — owner B → web/src (React UI; queue is mock until intel.rank ships)
 - [x] R11 (§6): "Mandatory | Meaningful AI / ML / NLP / statistics / optimization (not decorative)" — Intelligence & fusion (25) — owner A → server/intel/fusion.py, temporal.py, reports.py
 - [ ] R12 (§6): "Mandatory | Reproducible deploy, observability, resilience demo, load-test evidence" — Deployment, observability & load test (15) — owner B
-- [ ] R13 (§6): "Recommended | Map or ward context" — Operator app & case workflow (20) — owner B
+- [x] R13 (§6): "Recommended | Map or ward context" — Operator app & case workflow (20) — owner B → web/src/MapView.jsx, GET /map
 - [x] R14 (§6): "Recommended | … citizen report NLP (BN/EN)" — Intelligence & fusion (25) — owner A → server/intel/reports.py
 - [x] R15 (§6): "Recommended | … Bengali/Banglish alert sample" — Operator app & case workflow (20) — owner A → server/intel/explain.py, reports.py
 - [ ] R16 (§6): "Optional | Rainfall context, crew scheduling sketch, asset graph" — Intelligence & fusion (25) — owner A
@@ -55,31 +55,31 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 ## §9 Scenarios
 
-- [x] R25 (§9): "Make sure you can import or ingest the files under Data_Pack/scenarios/, using a CLI, an API, or a file watcher that you document. Prepare both B and C." — Data ingest & scenarios (15) — owner A → server/ingest/cli.py (`scenario a..e`, `ingest`)
+- [x] R25 (§9): "Make sure you can import or ingest the files under Data_Pack/scenarios/, using a CLI, an API, or a file watcher that you document. Prepare both B and C." — Data ingest & scenarios (15) — owner A → server/ingest/cli.py (`scenario a..e`, `ingest`); also POST /scenarios/{a..e}/replay (server/api) over intel.apply_scenario
 - [x] R26 (§9): "A | Billing-cycle consumption spike | Distinguish artifact vs physical loss; adjust confidence" — Data ingest & scenarios (15) — owner A → server/tests/test_fusion_rank.py
 - [x] R27 (§9): "B | Many duplicate reports, stable DMA metrics | Report-driven suspicion; verification-first; dedup" — Data ingest & scenarios (15) — owner A → server/tests/test_fusion_rank.py
 - [x] R28 (§9): "C | Stale / delayed pressure ingest | Degraded mode; timestamps; no false high certainty" — Data ingest & scenarios (15) — owner A → server/tests/test_fusion_rank.py
 - [x] R29 (§9): "D | Heat demand + real leak in one DMA | Multi-cause narrative" — Data ingest & scenarios (15) — owner A → server/tests/test_fusion_rank.py
-- [ ] R30 (§9): "E | Work order closed; metrics normalize | Case closed in audit; rank refresh" — Data ingest & scenarios (15) — owner B
+- [x] R30 (§9): "E | Work order closed; metrics normalize | Case closed in audit; rank refresh" — Data ingest & scenarios (15) — owner B → POST /scenarios/e/replay closes the case in audit, re-ranks (server/api/cases.py)
 - [x] R31 (§9): "Scenario C (JSON): apply each sensor's supplied status and last_live_at per DMA. DMA-GUL-014 is stale, DMA-MDP-007 is offline, and DMA-DHN-003 is live. Apply the dma_metric_overlay flags while retaining the last known readings and their original observation timestamps. The overlay timestamp records when the flags apply. Lower confidence for the affected DMAs." — Data ingest & scenarios (15) — owner A → server/ingest/scenarios.py, server/intel/state.py
-- [ ] R32 (§9): "Scenario E: merge work_order_update.json into the existing work order by wo_id. Preserve its owner and record the status change, closure time, resolution code, and notes in the audit history. Ingest dma_metrics_normalize.csv as a new observation and refresh the ranking." — Data ingest & scenarios (15) — owner B
+- [x] R32 (§9): "Scenario E: merge work_order_update.json into the existing work order by wo_id. Preserve its owner and record the status change, closure time, resolution code, and notes in the audit history. Ingest dma_metrics_normalize.csv as a new observation and refresh the ranking." — Data ingest & scenarios (15) — owner B → cases.apply_work_order_merge: owner preserved; status, closed_at, resolution, notes in audit
 - [ ] R33 (§9): "Where you can, show ≥2 end-to-end flows: detect → explain → prioritize → assign → monitor → recover." — Operator app & case workflow (20) — owner B
 
 ## §10 Application resilience
 
-- [ ] R34 (§10): "Decide how your platform behaves when things fail, and demo at least one of these cases" — Resilience & safe behavior (15) — owner B
+- [x] R34 (§10): "Decide how your platform behaves when things fail, and demo at least one of these cases" — Resilience & safe behavior (15) — owner B → POST /admin/fail/{role|model|db} + UI demo controls
 - [x] R35 (§10): "Model service unavailable | Fallback ranker + manual review flag" — Resilience & safe behavior (15) — owner A → server/intel/ranker.py, impact.py (fallback ranker)
 - [x] R36 (§10): "Invalid ingest | Reject + log" — Data ingest & scenarios (15) — owner A → server/ingest/validate.py, cli.py (6 rejects, logged)
 - [x] R37 (§10): "Low confidence | Human review; no auto-dispatch" — Resilience & safe behavior (15) — owner A → server/intel/fusion.py, impact.py
-- [ ] R38 (§10): "DB/cache issue | Retry, cached snapshot, or degraded read-only UI" — Resilience & safe behavior (15) — owner B
+- [x] R38 (§10): "DB/cache issue | Retry, cached snapshot, or degraded read-only UI" — Resilience & safe behavior (15) — owner B → DB down: cached read-only cases, writes 503, SQLite retry (server/api/cases.py)
 - [x] R39 (§10): "One role down | Fuse remaining roles; surface gap" — Resilience & safe behavior (15) — owner A → server/intel/ranker.py (roles_missing, F6)
 
 ## §11 Deployment and testing
 
-- [ ] R40 (§11): "Deploy | Reproducible launch with one documented command or short documented sequence: docker compose up, Kubernetes (manifests, Helm chart or Kustomize, e.g. on kind, minikube or k3s), or an equivalent. Document prerequisites, how to load the Data_Pack, and how to confirm health" — Deployment, observability & load test (15) — owner B
-- [ ] R41 (§11): "Observe | Health and logs or metrics (API, ingest, intelligence workers); fusion/case events logged" — Deployment, observability & load test (15) — owner B
+- [x] R40 (§11): "Deploy | Reproducible launch with one documented command or short documented sequence: docker compose up, Kubernetes (manifests, Helm chart or Kustomize, e.g. on kind, minikube or k3s), or an equivalent. Document prerequisites, how to load the Data_Pack, and how to confirm health" — Deployment, observability & load test (15) — owner B → deploy/docker-compose.yml (one command, verified up + healthy)
+- [x] R41 (§11): "Observe | Health and logs or metrics (API, ingest, intelligence workers); fusion/case events logged" — Deployment, observability & load test (15) — owner B → GET /health, GET /metrics (Prometheus), JSON logs incl. fusion/case events
 - [ ] R42 (§11): "Load | Test one meaningful path (prioritization API, ingest, or dashboard backend); report latency/errors at modest concurrency" — Deployment, observability & load test (15) — owner B
-- [ ] R43 (§11): "Hygiene | No hard-coded secrets; validate input; redact PII in logs" — Deployment, observability & load test (15) — owner B
+- [x] R43 (§11): "Hygiene | No hard-coded secrets; validate input; redact PII in logs" — Deployment, observability & load test (15) — owner B → ADMIN_TOKEN from env only; pydantic + size limits on input; text_norm.redact on audit notes
 
 ## §12 Data pack: known data quirks (one R each)
 
@@ -113,7 +113,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [ ] R65 (§13): "8. Resilience demonstration" — Resilience & safe behavior (15) — owner B
 - [ ] R66 (§13): "9. Load-test method and results" — Deployment, observability & load test (15) — owner B
 - [ ] R67 (§13): "10. Live demonstration ready" — Operator app & case workflow (20) — owner B
-- [ ] R68 (§13): "Recommended: automated ingest tests; model/policy version in API; case audit export." — Deployment, observability & load test (15) — owner B
+- [x] R68 (§13): "Recommended: automated ingest tests; model/policy version in API; case audit export." — Deployment, observability & load test (15) — owner B → ingest tests, X-Model-Version/X-Policy-Version headers, GET /cases/export.csv
 
 ## §15 Guardrails
 

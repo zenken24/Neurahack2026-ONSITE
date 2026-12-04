@@ -56,6 +56,7 @@ class Freshness(BaseModel):
 
 
 class QueueItem(BaseModel):
+    model_config = ConfigDict(extra='allow')    # A's additive fields (e.g. explanation) pass through
     rank: int
     dma_id: str
     score: float = Field(ge=0, le=1)

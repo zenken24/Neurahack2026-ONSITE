@@ -25,6 +25,10 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 | T5 Role 4 impact + AHP + crew suggestions (`server/intel/impact.py`) | A | **DONE.** AHP consistency ratio ≈ 0 |
 | T6 DS fusion + policy F1–F9, EN/BN templates, `rank()` (`fusion.py`, `explain.py`, `state.py`, `ranker.py`) | A | **DONE.** `server.intel.rank` is live; scenarios A–E replay via `apply_scenario` |
 | T14 scenarios A–E, holdout/validation (`server/intel/validation.py`, `docs/VALIDATION.md`), CLI (`server/ingest/cli.py`), `docs/ARCHITECTURE.md`, `docs/RESPONSIBLE_DESIGN.md` | A | **DONE.** 22/22 labelled rows, scenario checklist all green |
+| T10 wire real `rank()` | B | **DONE.** `/queue` = `intel.rank_detail` (cached, re-ranked on replay/ingest/toggle); model down → last good snapshot + review; `/ingest/{source}`, `/scenarios/{a..e}/replay`, `/scenarios/reset` |
+| T11 map | B | **DONE.** Leaflet: 2 polygons + 8 centroids coloured by rank, dashed = review, critical sites |
+| T12 `/metrics` + JSON logs + `/admin/fail` | B | **DONE.** Prometheus metrics, JSON logs for every logger, toggles for roles/model/db, UI demo controls + banners |
+| T13 Dockerfiles + compose | B | **DONE.** `docker compose -f deploy/docker-compose.yml up --build -d` verified healthy; Prometheus via `--profile observability` |
 | Everything else | A/B | TODO (see section 6) |
 
 ---

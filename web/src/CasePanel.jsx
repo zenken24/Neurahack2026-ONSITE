@@ -8,7 +8,7 @@ function useActor() {
   return [actor, setActor]
 }
 
-function Case({ c, crews, actor, onChanged }) {
+function Case({ c, crews, actor, readOnly, suggested, onChanged }) {
   const [note, setNote] = useState('')
   const [crew, setCrew] = useState('')
   const [err, setErr] = useState(null)
@@ -33,7 +33,7 @@ function Case({ c, crews, actor, onChanged }) {
         <span>assigned to <b>{c.assigned_to || '–'}</b></span>
       </div>
       <div className="muted">Next step: {c.next_step}</div>
-      {allowed.length > 0 && (
+      {allowed.length > 0 && !readOnly && (
         <div className="case-actions">
           {allowed.includes('assigned') && (
             <select value={crew} onChange={(e) => setCrew(e.target.value)} aria-label="crew">
@@ -41,6 +41,7 @@ function Case({ c, crews, actor, onChanged }) {
               {crews.map((cr) => (
                 <option key={cr.crew_id} value={cr.crew_id}>
                   {cr.crew_id} · {cr.crew_type.replace('_', ' ')} · {cr.shift} · {cr.status}
+                  {String(suggested ?? '').includes(cr.crew_id) ? ' · suggested' : ''}
                 </option>
               ))}
             </select>
@@ -68,7 +69,7 @@ function Case({ c, crews, actor, onChanged }) {
   )
 }
 
-export default function CasePanel({ dmaId, cases, defaultNextStep, onChanged }) {
+export default function CasePanel({ dmaId, cases, defaultNextStep, readOnly, crewSuggestion, onChanged }) {
   const [actor, setActor] = useActor()
   const [crews, setCrews] = useState([])
   const [err, setErr] = useState(null)
@@ -88,9 +89,10 @@ export default function CasePanel({ dmaId, cases, defaultNextStep, onChanged }) 
         <h3>Cases</h3>
         <label className="actor">acting as <input value={actor} onChange={(e) => setActor(e.target.value)} maxLength={80} /></label>
       </div>
-      {cases.map((c) => <Case key={c.case_id} c={c} crews={crews} actor={actor} onChanged={onChanged} />)}
+      {readOnly && <p className="warn">Case database unavailable: read-only (cached). Changes are disabled.</p>}
+      {cases.map((c) => <Case key={c.case_id} c={c} crews={crews} actor={actor} readOnly={readOnly} suggested={crewSuggestion} onChanged={onChanged} />)}
       {!cases.some((c) => c.status !== 'closed') && (
-        <button onClick={open} disabled={!actor.trim()}>Open case for {dmaId} (owner: {actor || '?'})</button>
+        <button onClick={open} disabled={readOnly || !actor.trim()}>Open case for {dmaId} (owner: {actor || '?'})</button>
       )}
       {err && <p className="error">{err}</p>}
     </div>

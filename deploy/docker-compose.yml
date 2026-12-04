@@ -1,14 +1,28 @@
-# Run from the repo root:  docker compose -f deploy/docker-compose.yml up --build
-# UI: http://localhost:5173   API: http://localhost:8000/docs   Health: http://localhost:8000/health
+# NRW / Leak Prioritization Command Platform
+#
+# Prerequisites: Docker 24+ with compose v2. No GPU, no secrets needed.
+# Launch (from the repo root):
+#   docker compose -f deploy/docker-compose.yml up --build -d
+#   docker compose -f deploy/docker-compose.yml --profile observability up --build -d   # + Prometheus on :9090
+# Data_Pack/ + data/ are baked into the api image and loaded at startup (ingest + 28-day history).
+# Confirm health:
+#   curl -s localhost:8000/health        -> "status": "ok", "queue_source": "intel"
+#   curl -s localhost:8000/metrics | head
+#   open http://localhost:5173           (operator UI)   http://localhost:8000/docs (API)
+# Replay a scenario:  curl -XPOST localhost:8000/scenarios/b/replay
+# Logs (JSON lines): docker compose -f deploy/docker-compose.yml logs -f api
 services:
   api:
     build: { context: .., dockerfile: deploy/api.Dockerfile }
     ports: ["8000:8000"]
     environment:
-      NRW_DB_PATH: /data/nrw.db
-      NRW_AS_OF: "2025-12-01T18:00:00Z"     # scenario clock (data is from 2025)
+      NRW_DB_PATH: /var/lib/nrw/nrw.db
+      NRW_AS_OF: "2025-12-01T18:00:00Z"        # scenario clock (data is from 2025), never wall clock
       CORS_ORIGINS: http://localhost:5173
-    volumes: ["nrw-data:/data"]
+      LOG_LEVEL: INFO
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}            # optional; set in the shell or a .env file, never committed
+    volumes: ["nrw-data:/var/lib/nrw"]
+    restart: unless-stopped
   web:
     build: { context: .., dockerfile: deploy/web.Dockerfile }
     ports: ["5173:5173"]
@@ -16,5 +30,12 @@ services:
       API_TARGET: http://api:8000
     depends_on:
       api: { condition: service_healthy }
+    restart: unless-stopped
+  prometheus:
+    profiles: [observability]
+    image: prom/prometheus:v2.53.0
+    ports: ["9090:9090"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    depends_on: [api]
 volumes:
   nrw-data:

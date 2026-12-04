@@ -79,23 +79,27 @@ Sources: `dma_metrics`, `work_orders`, `pressure_events`. Returns `{accepted, re
 
 ## b) HTTP API (FastAPI, owner B)
 
-Every response body that carries ranking data includes `model_version` and `policy_version`.
+Every response body that carries ranking data includes `model_version` and `policy_version`. Every response also has headers `X-Model-Version`, `X-Policy-Version`, `X-As-Of` and `X-Queue-Source` (`intel` | `snapshot` = model down, last good ranking | `mock` = intel unavailable).
 
 | Method | Path | Returns |
 |---|---|---|
 | GET  | `/queue` | `QueueItem[]` |
 | GET  | `/dma/{id}` | DMA detail + all role outputs (`RoleOutput[]`) + timeline (metrics, pressure events, WOs, reports over time) |
 | GET  | `/dma/{id}/reports` | annotated reports for that DMA (dedup groups by `canonical_id`, `detected_lang` vs `language`, review reasons) |
-| POST | `/ingest/{source}` | `{accepted: int, rejected: [{row, reason}]}`; bad rows are logged (with text redacted) |
+| POST | `/ingest/{source}` (source = dma_metrics \| work_orders \| pressure_events \| citizen_reports; body text/csv or JSON array) | `{accepted: int, rejected: [{row, reason}]}`; bad rows are logged (with text redacted) |
 | POST | `/scenarios/{a..e}/replay` | applies that scenario's bundle, moves `as_of`, and re-ranks; returns the new queue |
 | GET  | `/cases` | `Case[]` |
 | POST | `/cases` | create a `Case` (from a queue item) |
 | POST | `/cases/{id}/transition` | body `{to, actor, note, assigned_to?}` → updated `Case`; an illegal transition returns 409 |
 | GET  | `/cases/{id}/audit` | `audit[]` |
 | GET  | `/crews` | rows of `crews.csv` (for the assign dropdown; human choice only, never auto-dispatch) |
+| GET  | `/map` | `{dmas[{dma_id, name, lat, lon, rank, score, confidence, review_required, pressure_status}], boundaries (GeoJSON), sites[], as_of}` |
+| POST | `/scenarios/reset` | back to the baseline state and clock |
+| GET  | `/cases/export.csv` | case audit export (one row per audit entry) |
+| GET  | `/admin/fail` | `{roles_down[], model_down, db_down, queue_source}` |
 | GET  | `/health` | per-component status: api, db, ingest feeds, each role |
 | GET  | `/metrics` | Prometheus text format |
-| POST | `/admin/fail/{role}` | toggles a role to `down` (resilience demo) |
+| POST | `/admin/fail/{target}?on=true\|false` | target = a role (fused around, gap in `roles_missing`), `model` (rank() down → last good snapshot, all `review_required`), or `db` (cases read-only from cache, writes 503). Needs `X-Admin-Token` only if `ADMIN_TOKEN` is set |
 
 ### `QueueItem`
 ```jsonc

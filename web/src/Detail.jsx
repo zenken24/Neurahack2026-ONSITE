@@ -72,7 +72,7 @@ function PriorityCard({ item }) {
           </ul>
         </dd>
         <dt>Ranking factors</dt>
-        <dd className="kv">{Object.entries(item.factors).map(([k, v]) => <span key={k}><code>{k}</code> {fmtVal(v)}</span>)}</dd>
+        <dd className="kv">{Object.entries(item.factors).filter(([k]) => !['mass', 'exposure', 'crew_suggestion', 'queue_state'].includes(k)).map(([k, v]) => <span key={k}><code>{k}</code> {fmtVal(v)}</span>)}</dd>
         <dt>Impact</dt>
         <dd>
           {item.impact.nrw_band_kl_day.length === 2 && <>Suspected loss band {item.impact.nrw_band_kl_day[0]}–{item.impact.nrw_band_kl_day[1]} kL/day. </>}
@@ -80,7 +80,12 @@ function PriorityCard({ item }) {
             ? item.impact.critical_sites_400m.map((s) => `${s.site_type} "${s.name}" (${s.distance_m ?? '?'} m)`).join('; ') + ' within 400 m'
             : 'No critical sites within 400 m'}
         </dd>
-        <dt>Next step</dt><dd className="next">{item.next_step}</dd>
+        <dt>Next step</dt>
+        <dd className="next">
+          {item.next_step}
+          {item.factors.queue_state && <span className="chip chip-frozen" style={{ marginLeft: 8 }}>{item.factors.queue_state}</span>}
+          {item.factors.crew_suggestion && <span className="muted"> · suggested crew {fmtVal(item.factors.crew_suggestion)} (human assigns)</span>}
+        </dd>
         <dt>Caveats</dt>
         <dd>{item.caveats.length ? <ul>{item.caveats.map((c, i) => <li key={i}>{c}</li>)}</ul> : '–'}</dd>
         {item.rank_frozen_at && <><dt>Rank frozen</dt><dd>{fmtTs(item.rank_frozen_at)}</dd></>}
@@ -91,8 +96,16 @@ function PriorityCard({ item }) {
           <ul>{conflicts.map((c, i) => <li key={i}>{c}</li>)}</ul>
         </div>
       )}
+      {item.explanation?.alternatives_considered?.length > 0 && (
+        <div className="alts">
+          <b>Alternatives considered</b>
+          <ul>{item.explanation.alternatives_considered.map((a, i) => <li key={i}>{fmtVal(a)}</li>)}</ul>
+        </div>
+      )}
       <div className="human">
-        <b>Humans decide:</b> whether to dispatch, which crew, and any excavation. This system suggests; it does not dispatch.
+        <b>Humans decide:</b> {item.explanation?.human_must_decide
+          ? fmtVal(item.explanation.human_must_decide)
+          : 'whether to dispatch, which crew, and any excavation.'} This system suggests; it does not dispatch.
       </div>
       {item.alert_bn && <blockquote className="alert-bn" lang="bn">{item.alert_bn}</blockquote>}
       <div className="versions muted">model {item.model_version} · policy {item.policy_version}</div>
@@ -151,7 +164,7 @@ function Reports({ data }) {
   )
 }
 
-export default function Detail({ dmaId, item, offline, onChanged }) {
+export default function Detail({ dmaId, item, offline, dbDown, tick, onChanged }) {
   const [dma, setDma] = useState(null)
   const [reports, setReports] = useState(null)
   const [err, setErr] = useState(null)
@@ -161,7 +174,7 @@ export default function Detail({ dmaId, item, offline, onChanged }) {
     getDma(dmaId).then(setDma).catch((e) => setErr(e.message))
     getDmaReports(dmaId).then(setReports).catch(() => setReports(null))
   }
-  useEffect(load, [dmaId, offline])
+  useEffect(load, [dmaId, offline, tick])
 
   return (
     <section className="detail">
@@ -174,7 +187,8 @@ export default function Detail({ dmaId, item, offline, onChanged }) {
             <div className="card"><h3>Night flow</h3><Sparkline metrics={dma.timeline.metrics} /></div>
             <div className="card"><h3>Role outputs</h3><RoleTable outputs={dma.role_outputs} /></div>
           </div>
-          <CasePanel dmaId={dmaId} cases={dma.cases} defaultNextStep={item?.next_step}
+          <CasePanel dmaId={dmaId} cases={dma.cases} defaultNextStep={item?.next_step} readOnly={dbDown}
+                     crewSuggestion={item?.factors?.crew_suggestion}
                      onChanged={() => { load(); onChanged() }} />
           <div className="card"><h3>Citizen reports</h3><Reports data={reports} /></div>
         </>

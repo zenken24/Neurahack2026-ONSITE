@@ -104,3 +104,26 @@ button:hover:not(:disabled) { background: #2d5372; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 .btn-warn { background: #4a2626; border-color: #6b3434; }
 input { min-width: 160px; }
+
+/* --- T11/T12 additions: tabs, banners, demo controls, map --- */
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+nav { display: flex; gap: 4px; }
+.tab { background: var(--panel2); border-color: var(--line); }
+.tab.on { background: #24425a; border-color: var(--accent); }
+.banner { padding: 7px 16px; font-size: 13px; border-bottom: 1px solid var(--line); }
+.banner-bad { background: #3b1f1f; color: #f3c4c1; }
+.banner-warn { background: #3b321d; color: #f0dcae; }
+.controls { padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.controls summary { cursor: pointer; color: var(--muted); }
+.ctl-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.ctl-row .muted { width: 110px; }
+.btn-ghost { background: var(--panel2); border-color: var(--line); }
+.alts { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--muted); background: var(--panel2); border-radius: 3px; }
+.alts ul { margin: 4px 0 0; padding-left: 18px; }
+.mapcard { padding-bottom: 14px; }
+.map { height: calc(100vh - 230px); min-height: 420px; border-radius: 4px; background: #0b1015; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 2px; }
+.legend i.ring { border: 1.5px dashed var(--muted); background: none; }
+.rank-label { color: #0f1419; font-weight: 700; font-size: 11px; text-align: center; line-height: 20px; pointer-events: none; }
+.leaflet-tooltip { font-size: 12px; }
