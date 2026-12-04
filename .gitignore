@@ -1,0 +1,7 @@
+*.pdf
+
+Neurahack2026-main/
+.DS_Store
+__pycache__/
+.venv/
+.env
