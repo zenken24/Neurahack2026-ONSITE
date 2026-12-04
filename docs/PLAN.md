@@ -24,6 +24,7 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 | T4 Role 2 hydraulic (`server/intel/hydraulic.py`) | A | **DONE.** feed discount live 1.0 / stale 0.4 / offline 0.1 |
 | T5 Role 4 impact + AHP + crew suggestions (`server/intel/impact.py`) | A | **DONE.** AHP consistency ratio ≈ 0 |
 | T6 DS fusion + policy F1–F9, EN/BN templates, `rank()` (`fusion.py`, `explain.py`, `state.py`, `ranker.py`) | A | **DONE.** `server.intel.rank` is live; scenarios A–E replay via `apply_scenario` |
+| T14 scenarios A–E, holdout/validation (`server/intel/validation.py`, `docs/VALIDATION.md`), CLI (`server/ingest/cli.py`), `docs/ARCHITECTURE.md`, `docs/RESPONSIBLE_DESIGN.md` | A | **DONE.** 22/22 labelled rows, scenario checklist all green |
 | Everything else | A/B | TODO (see section 6) |
 
 ---

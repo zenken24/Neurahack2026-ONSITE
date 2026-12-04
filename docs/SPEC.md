@@ -29,7 +29,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 ## §6 Functional expectations
 
-- [ ] R5 (§6): "Mandatory | Ingest ≥2 source types (e.g. DMA metrics + reports or work orders)" — Data ingest & scenarios (15) — owner A
+- [x] R5 (§6): "Mandatory | Ingest ≥2 source types (e.g. DMA metrics + reports or work orders)" — Data ingest & scenarios (15) — owner A → server/ingest/validate.py, server/ingest/cli.py (metrics, work orders, pressure events, reports)
 - [x] R6 (§6): "Mandatory | ≥2 risk pattern types with evidence (not only threshold coloring)" — Intelligence & fusion (25) — owner A → server/intel/temporal.py, hydraulic.py, reports.py
 - [x] R7 (§6): "Mandatory | Ranked queue with explicit ranking factors" — Operator app & case workflow (20) — owner A → server/intel/ranker.py (factors, AHP weights)
 - [x] R8 (§6): "Mandatory | Lower confidence or safe fallback when data is missing, late, or conflicting" — Resilience & safe behavior (15) — owner A → server/intel/fusion.py
@@ -47,7 +47,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [x] R17 (§7): "Each role must be easy to identify in your architecture and in your demo, whether it is a module, a service or a pipeline stage. All of them feed a single fusion + ranking outcome." — Intelligence & fusion (25) — owner A → server/intel/ranker.py
 - [x] R18 (§7): "Temporal / NRW anomaly | Baseline, CUSUM, STL, isolation forest, night-flow regression" — Intelligence & fusion (25) — owner A → server/intel/temporal.py
 - [x] R19 (§7): "Hydraulic / stress | Pressure vs demand; work-order age; hybrid rules + learned weights" — Intelligence & fusion (25) — owner A → server/intel/hydraulic.py
-- [ ] R20 (§7): "Citizen reports | Dedup, cluster, landmark→DMA; TF-IDF / small text models" — Intelligence & fusion (25) — owner A
+- [x] R20 (§7): "Citizen reports | Dedup, cluster, landmark→DMA; TF-IDF / small text models" — Intelligence & fusion (25) — owner A → server/intel/reports.py
 - [x] R21 (§7): "Impact ranker | LightGBM/sklearn; multi-criteria score with constraints" — Intelligence & fusion (25) — owner A → server/intel/impact.py
 - [x] R22 (§7): "Explanation (optional) | Template or RAG/LLM bound to stored metrics (do not invent readings)" — Intelligence & fusion (25) — owner A → server/intel/explain.py
 - [x] R23 (§7): "Fusion (mandatory): a dedicated policy layer combines the outputs of the roles and deals with conflict. For example, if reports spike while SCADA stays flat, it should go verification-first and lower its hydraulic confidence. It then emits a confidence value or review_required." — Intelligence & fusion (25) — owner A → server/intel/fusion.py
@@ -55,7 +55,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 ## §9 Scenarios
 
-- [ ] R25 (§9): "Make sure you can import or ingest the files under Data_Pack/scenarios/, using a CLI, an API, or a file watcher that you document. Prepare both B and C." — Data ingest & scenarios (15) — owner A
+- [x] R25 (§9): "Make sure you can import or ingest the files under Data_Pack/scenarios/, using a CLI, an API, or a file watcher that you document. Prepare both B and C." — Data ingest & scenarios (15) — owner A → server/ingest/cli.py (`scenario a..e`, `ingest`)
 - [x] R26 (§9): "A | Billing-cycle consumption spike | Distinguish artifact vs physical loss; adjust confidence" — Data ingest & scenarios (15) — owner A → server/tests/test_fusion_rank.py
 - [x] R27 (§9): "B | Many duplicate reports, stable DMA metrics | Report-driven suspicion; verification-first; dedup" — Data ingest & scenarios (15) — owner A → server/tests/test_fusion_rank.py
 - [x] R28 (§9): "C | Stale / delayed pressure ingest | Degraded mode; timestamps; no false high certainty" — Data ingest & scenarios (15) — owner A → server/tests/test_fusion_rank.py
@@ -69,7 +69,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 - [ ] R34 (§10): "Decide how your platform behaves when things fail, and demo at least one of these cases" — Resilience & safe behavior (15) — owner B
 - [x] R35 (§10): "Model service unavailable | Fallback ranker + manual review flag" — Resilience & safe behavior (15) — owner A → server/intel/ranker.py, impact.py (fallback ranker)
-- [ ] R36 (§10): "Invalid ingest | Reject + log" — Data ingest & scenarios (15) — owner A
+- [x] R36 (§10): "Invalid ingest | Reject + log" — Data ingest & scenarios (15) — owner A → server/ingest/validate.py, cli.py (6 rejects, logged)
 - [x] R37 (§10): "Low confidence | Human review; no auto-dispatch" — Resilience & safe behavior (15) — owner A → server/intel/fusion.py, impact.py
 - [ ] R38 (§10): "DB/cache issue | Retry, cached snapshot, or degraded read-only UI" — Resilience & safe behavior (15) — owner B
 - [x] R39 (§10): "One role down | Fuse remaining roles; surface gap" — Resilience & safe behavior (15) — owner A → server/intel/ranker.py (roles_missing, F6)
@@ -105,10 +105,10 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 - [ ] R58 (§13): "1. Working end-to-end application" — Operator app & case workflow (20) — owner B
 - [ ] R59 (§13): "2. Setup and deployment instructions (dependencies, how to run)" — Documentation & problem understanding (10) — owner B
-- [ ] R60 (§13): "3. Architecture diagram: ingest → roles → fusion → app → monitoring" — Documentation & problem understanding (10) — owner A
-- [ ] R61 (§13): "4. Evidence for ≥3 intelligence roles and validation approach" — Intelligence & fusion (25) — owner A
+- [x] R60 (§13): "3. Architecture diagram: ingest → roles → fusion → app → monitoring" — Documentation & problem understanding (10) — owner A → docs/ARCHITECTURE.md
+- [x] R61 (§13): "4. Evidence for ≥3 intelligence roles and validation approach" — Intelligence & fusion (25) — owner A → docs/VALIDATION.md
 - [x] R62 (§13): "5. Operator UI: queue and/or map, cases, explanations" — Operator app & case workflow (20) — owner B → web/src/Queue.jsx, Detail.jsx, CasePanel.jsx (map is T11)
-- [ ] R63 (§13): "6. Data note and responsible-design note (human review boundaries)" — Documentation & problem understanding (10) — owner A
+- [x] R63 (§13): "6. Data note and responsible-design note (human review boundaries)" — Documentation & problem understanding (10) — owner A → docs/DATA_NOTE.md, docs/RESPONSIBLE_DESIGN.md
 - [ ] R64 (§13): "7. Observability evidence (metrics/logs/dashboards)" — Deployment, observability & load test (15) — owner B
 - [ ] R65 (§13): "8. Resilience demonstration" — Resilience & safe behavior (15) — owner B
 - [ ] R66 (§13): "9. Load-test method and results" — Deployment, observability & load test (15) — owner B
@@ -119,5 +119,5 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 - [ ] R69 (§15): "Use synthetic or anonymized identities only in demos." — Resilience & safe behavior (15) — owner B
 - [x] R70 (§15): "Wording: suspected loss, needs verification, unusual pattern." — Resilience & safe behavior (15) — owner A → server/intel/explain.py (tested)
-- [ ] R71 (§15): "No punitive automation. LLM text must cite evidence fields or be labeled generic guidance." — Resilience & safe behavior (15) — owner A
-- [ ] R72 (§15): "Document false positives (e.g. billing spike, demand surge) and limitations honestly." — Documentation & problem understanding (10) — owner A
+- [x] R71 (§15): "No punitive automation. LLM text must cite evidence fields or be labeled generic guidance." — Resilience & safe behavior (15) — owner A → docs/RESPONSIBLE_DESIGN.md (no LLM; templates cite evidence fields)
+- [x] R72 (§15): "Document false positives (e.g. billing spike, demand surge) and limitations honestly." — Documentation & problem understanding (10) — owner A → docs/RESPONSIBLE_DESIGN.md

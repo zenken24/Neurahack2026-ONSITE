@@ -18,3 +18,7 @@ HH:MM — who — what — why
 12:19 — A — T6 fusion: Dempster-Shafer + rules F1-F9 (F9 = no pressure sensor, conf cap 0.49) — DS gives belief/plausibility/K; F9 follows PDF 'missing data -> low confidence'
 12:19 — A — CONTRACT.md: rank/replay API, QueueItem.explanation (additive), pressure_status 'offline' for no-sensor DMAs — keeps B's enum; tell B
 12:19 — A — module renamed rank.py -> ranker.py — a submodule named rank shadowed the exported intel.rank function
+12:33 — A — validation module is the only reader of ground_truth_tag; writes docs/VALIDATION.md — keeps labels out of ranking, a test enforces it
+12:33 — A — CLI `python -m server.ingest.cli ingest|scenario|validate` — PDF section 9 asks for a documented CLI/API/watcher for scenarios
+12:33 — A — Scenario D 12-03 (heat tag) judged correct when the surge is named and the earlier leak is still flagged — multi-cause, shown unadjusted as 1 FP in VALIDATION.md
+12:33 — A — ARCHITECTURE.md + RESPONSIBLE_DESIGN.md added — deliverables 3 and 6 of section 13
