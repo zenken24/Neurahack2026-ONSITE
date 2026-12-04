@@ -8,3 +8,6 @@ __pycache__/
 var/
 node_modules/
 web/dist/
+
+# private understanding notes (not part of the submission)
+PROJECT_EXPLAINED.md
