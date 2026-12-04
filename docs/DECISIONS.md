@@ -28,3 +28,4 @@ HH:MM — who — what — why
 12:38 — B — CONTRACT: added GET /map, POST /scenarios/reset, GET /cases/export.csv, GET /admin/fail, /admin/fail/{role|model|db}?on=, X-Queue-Source header; QueueItem allows A's extra fields — T11/T12 needs, additive only
 12:38 — B — T13: api image runs as non-root, chmod a+rX (host dirs are 700); web = vite build + vite preview with /api proxy; Prometheus behind --profile observability — no nginx needed, stays in approved stack
 12:38 — B — test_health rewritten: MDP-007 offline only after Scenario C replay (real rank() baseline has it live) — old test assumed mock data
+12:44 — A — rehearsed B, C, A, D, E and failure switches through the real API; added test_demo_e2e.py and docs/DEMO.md — the demo is now a regression test with real numbers; docker daemon was down so the clean-machine compose run is still open

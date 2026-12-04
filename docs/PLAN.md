@@ -242,7 +242,9 @@ Templates in English and Bangla build the priority card (Pattern / Evidence / Im
 
 ## 8. Demo script (judge picks B or C)
 
-**Scenario B (report flood):** baseline queue → `POST /scenarios/b/replay` → DHN-003 rises with `review_required`, next step "verify", confidence ≈ 0.5 → open detail: 10 messages → 6 unique, 80% social, metrics flat (F1 fired), Bangla alert → assign to CREW-N1 → ack → audit shows owner and status.
+**Full rehearsed script with real numbers: `docs/DEMO.md`** (reset first; replays accumulate).
+
+**Scenario B (report flood):** baseline queue → `POST /scenarios/b/replay` → DHN-003 rises to rank 4 with `review_required`, next step "verify", confidence 0.45 → open detail: 10 messages → 6 unique, 80% social, metrics flat (F1 fired), Bangla alert → assign to CREW-N1 → ack → audit shows owner and status.
 
 **Scenario C (stale pressure):** replay C → ops strip shows GUL-014 stale (last_live 14:32), MDP-007 offline → their confidence drops below 0.5, rank frozen at 14:32, caveat shown, last readings keep their original timestamps → DHN-003 (live) is unchanged → no auto-dispatch.
 
