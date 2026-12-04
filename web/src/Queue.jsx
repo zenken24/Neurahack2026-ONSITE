@@ -33,7 +33,8 @@ export default function Queue({ items, selected, onSelect }) {
     <section className="queue">
       <h2>Ranked queue <span className="muted">({items.length})</span></h2>
       {items.map((it) => {
-        const notLive = it.freshness.pressure_status !== 'live'
+        const noSensor = it.factors?.pressure_sensor === false
+        const notLive = it.freshness.pressure_status !== 'live' && !noSensor
         return (
           <button key={it.dma_id} className={`qrow ${selected === it.dma_id ? 'sel' : ''}`} onClick={() => onSelect(it.dma_id)}>
             <div className="qtop">
@@ -52,6 +53,7 @@ export default function Queue({ items, selected, onSelect }) {
                   ⏱ pressure {it.freshness.pressure_status}
                 </span>
               )}
+              {noSensor && <span className="chip chip-nosensor" title="This DMA has no pressure sensor; confidence is capped">no pressure sensor</span>}
               {it.rank_frozen_at && <span className="chip chip-frozen">rank frozen {fmtTs(it.rank_frozen_at).slice(11)}</span>}
             </div>
             <FactorChips item={it} />

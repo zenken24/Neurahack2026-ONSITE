@@ -50,7 +50,9 @@ function disagreements(item) {
     out.push('Citizen reports are elevated but DMA metrics are flat: verify before acting.')
   if (s.temporal != null && s.temporal >= 0.6 && (s.reports ?? 0) < 0.2)
     out.push('Metrics show an unusual pattern but there are few or no citizen reports.')
-  if (item.freshness.pressure_status !== 'live')
+  if (item.factors?.pressure_sensor === false)
+    out.push('This DMA has no pressure sensor, so hydraulic evidence is missing and confidence is capped.')
+  else if (item.freshness.pressure_status !== 'live')
     out.push(`Pressure feed is ${item.freshness.pressure_status} (last live ${fmtTs(item.freshness.last_live_at)}); hydraulic evidence is not current.`)
   if (item.roles_missing.length) out.push(`Missing roles: ${item.roles_missing.join(', ')}. The rank uses the remaining roles only.`)
   return out
@@ -85,7 +87,7 @@ function PriorityCard({ item }) {
         <dd className="kv">{Object.entries(item.factors).filter(([k]) => !['mass', 'exposure', 'crew_suggestion', 'queue_state'].includes(k)).map(([k, v]) => <span key={k}><code>{k}</code> {fmtVal(v)}</span>)}</dd>
         <dt>Impact</dt>
         <dd>
-          {item.impact.nrw_band_kl_day.length === 2 && <>Suspected loss band {item.impact.nrw_band_kl_day[0]}–{item.impact.nrw_band_kl_day[1]} kL/day. </>}
+          {item.impact.nrw_band_kl_day.length === 2 && <>{item.factors?.belief >= 0.3 ? 'Suspected loss band' : 'Size if a loss were real'} {item.impact.nrw_band_kl_day[0]}–{item.impact.nrw_band_kl_day[1]} kL/day. </>}
           {item.impact.critical_sites_400m.length
             ? item.impact.critical_sites_400m.map((s) => `${s.site_type} "${s.name}" (${s.distance_m ?? '?'} m)`).join('; ') + ' within 400 m'
             : 'No critical sites within 400 m'}

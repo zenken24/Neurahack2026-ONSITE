@@ -22,6 +22,13 @@ function Case({ c, crews, actor, readOnly, suggested, onChanged }) {
       onChanged()
     } catch (e) { setErr(e.message) } finally { setBusy(false) }
   }
+  const falsePositive = async () => {
+    setErr(null); setBusy(true)
+    try {
+      await transitionCase(c.case_id, { to: 'resolved', actor, note: `resolution false_positive${note ? ': ' + note : ''}` })
+      setNote(''); onChanged()
+    } catch (e) { setErr(e.message) } finally { setBusy(false) }
+  }
   const allowed = TRANSITIONS[c.status] || []
 
   return (
@@ -53,6 +60,9 @@ function Case({ c, crews, actor, readOnly, suggested, onChanged }) {
               {to === 'assigned' && c.status !== 'open' ? 'Reassign' : ACTION_LABEL[to]}
             </button>
           ))}
+          {allowed.includes('resolved') && (
+            <button disabled={busy} onClick={falsePositive} title="Close as a documented false positive (nothing was found)">Resolve: false positive</button>
+          )}
         </div>
       )}
       {err && <p className="error">{err}</p>}
