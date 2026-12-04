@@ -14,6 +14,9 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 |---|---|---|
 | Role 3: Citizen reports (`server/intel/reports.py`) | A | **DONE.** 9 tests pass, and Scenario B replays correctly |
 | Text normaliser (`server/intel/text_norm.py`, ported from preliminary notebook) | A | **DONE** |
+| T1 ingest + validation (`server/ingest/validate.py`, `scenarios.py`) | A | **DONE.** schema-driven, `invalid_ingest.csv` → 6 rejects |
+| T2 history generator (`server/ingest/history.py`, `data/`, `docs/DATA_NOTE.md`) | A | **DONE.** 28 d × 8 DMAs, `generated=true`, seeded |
+| T3 Role 1 temporal (`server/intel/temporal.py`) | A | **DONE.** 22 tests pass in total |
 | Everything else | A/B | TODO (see section 6) |
 
 ---

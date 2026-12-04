@@ -45,7 +45,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 ## §7 Intelligence: at least three roles + fusion
 
 - [ ] R17 (§7): "Each role must be easy to identify in your architecture and in your demo, whether it is a module, a service or a pipeline stage. All of them feed a single fusion + ranking outcome." — Intelligence & fusion (25) — owner A
-- [ ] R18 (§7): "Temporal / NRW anomaly | Baseline, CUSUM, STL, isolation forest, night-flow regression" — Intelligence & fusion (25) — owner A
+- [x] R18 (§7): "Temporal / NRW anomaly | Baseline, CUSUM, STL, isolation forest, night-flow regression" — Intelligence & fusion (25) — owner A → server/intel/temporal.py
 - [ ] R19 (§7): "Hydraulic / stress | Pressure vs demand; work-order age; hybrid rules + learned weights" — Intelligence & fusion (25) — owner A
 - [ ] R20 (§7): "Citizen reports | Dedup, cluster, landmark→DMA; TF-IDF / small text models" — Intelligence & fusion (25) — owner A
 - [ ] R21 (§7): "Impact ranker | LightGBM/sklearn; multi-criteria score with constraints" — Intelligence & fusion (25) — owner A
@@ -83,23 +83,23 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 ## §12 Data pack: known data quirks (one R each)
 
-- [ ] R44 (§12): "data_quality_flags is a string in CSV but an array in the schema." — Data ingest & scenarios (15) — owner A
+- [x] R44 (§12): "data_quality_flags is a string in CSV but an array in the schema." — Data ingest & scenarios (15) — owner A → server/ingest/validate.py
 - [x] R45 (§12): "duplicate_of is set on only some duplicate reports; the others need text/time similarity." — Data ingest & scenarios (15) — owner A → server/intel/reports.py
 - [x] R46 (§12): "Reports mix Bangla, English and Banglish; the language label is not always right (some Banglish text is labelled en); some reports lack lat/lon or are ambiguous." — Data ingest & scenarios (15) — owner A → server/intel/reports.py
-- [ ] R47 (§12): "Some scenario overlays carry flags but no metric values (scenario C)." — Data ingest & scenarios (15) — owner A
-- [ ] R48 (§12): "work_orders.csv writes a missing assignee_role as the literal string null." — Data ingest & scenarios (15) — owner A
+- [x] R47 (§12): "Some scenario overlays carry flags but no metric values (scenario C)." — Data ingest & scenarios (15) — owner A → server/ingest/scenarios.py
+- [x] R48 (§12): "work_orders.csv writes a missing assignee_role as the literal string null." — Data ingest & scenarios (15) — owner A → server/ingest/validate.py
 - [x] R49 (§12): "Some reports have no dma_id_hint; map the landmark or text to a DMA (landmark_gazetteer.csv is a starting point; it is not complete)." — Data ingest & scenarios (15) — owner A → server/intel/reports.py
-- [ ] R50 (§12): "A billing_batch row raises metered_consumption_kl but not inflow_kl, so apparent loss goes negative. This is the artifact signature, not a leak." — Data ingest & scenarios (15) — owner A
-- [ ] R51 (§12): "samples/invalid_ingest.csv contains rows that must be rejected and logged." — Data ingest & scenarios (15) — owner A
+- [x] R50 (§12): "A billing_batch row raises metered_consumption_kl but not inflow_kl, so apparent loss goes negative. This is the artifact signature, not a leak." — Data ingest & scenarios (15) — owner A → server/intel/temporal.py
+- [x] R51 (§12): "samples/invalid_ingest.csv contains rows that must be rejected and logged." — Data ingest & scenarios (15) — owner A → server/ingest/validate.py
 
 ### §12 Data pack: other required items
 
 - [ ] R52 (§12): "ground_truth_tag, when present, is for your offline validation only – do not feed it into production ranking logic." — Intelligence & fusion (25) — owner A
-- [ ] R53 (§12): "You are required to extend the history (generated or public data, clearly labelled) so your temporal baselines cover a meaningful window, and to document that in your data note." — Data ingest & scenarios (15) — owner A
-- [ ] R54 (§12): "Run invalid_ingest.csv separately to test rejection and logging, including invalid timestamps and DMA IDs absent from the master list." — Data ingest & scenarios (15) — owner A
-- [ ] R55 (§12): "Implement ingest that matches the schemas; document any extensions." — Data ingest & scenarios (15) — owner A
-- [ ] R56 (§12): "Extend the metrics history beyond the starter rows (e.g. a multi-week baseline per DMA). Keep original rows unchanged; mark generated rows as such." — Data ingest & scenarios (15) — owner A
-- [ ] R57 (§12): "Write a data note (required): how you augmented or generated data, your assumptions, and the limitations." — Documentation & problem understanding (10) — owner A
+- [x] R53 (§12): "You are required to extend the history (generated or public data, clearly labelled) so your temporal baselines cover a meaningful window, and to document that in your data note." — Data ingest & scenarios (15) — owner A → server/ingest/history.py, docs/DATA_NOTE.md
+- [x] R54 (§12): "Run invalid_ingest.csv separately to test rejection and logging, including invalid timestamps and DMA IDs absent from the master list." — Data ingest & scenarios (15) — owner A → server/tests/test_ingest.py
+- [x] R55 (§12): "Implement ingest that matches the schemas; document any extensions." — Data ingest & scenarios (15) — owner A → server/ingest/validate.py
+- [x] R56 (§12): "Extend the metrics history beyond the starter rows (e.g. a multi-week baseline per DMA). Keep original rows unchanged; mark generated rows as such." — Data ingest & scenarios (15) — owner A → server/ingest/history.py
+- [x] R57 (§12): "Write a data note (required): how you augmented or generated data, your assumptions, and the limitations." — Documentation & problem understanding (10) — owner A → docs/DATA_NOTE.md
 
 ## §13 Required deliverables
 

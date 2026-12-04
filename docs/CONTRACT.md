@@ -59,6 +59,12 @@ intel.rank(state, as_of) -> list[QueueItem]
 | `as_of` | `str` (ISO) | clock used; defaults to the latest report ts if `as_of=None`. **Note:** the empty-input path currently leaves this key out |
 | `version` | `str` | `ROLE_VERSION` (`reports-v1.0`) |
 
+### Role 1: `run_temporal_role(metrics, dma_ids=None, as_of=None) -> dict`
+Returns `{role_outputs: RoleOutput[] (one per DMA), patterns: {dma_id: [pattern]}, as_of, version}`. `metrics` comes from `server.ingest.history.load_all_metrics()` (original + generated rows; `observed_ts` = when the reading was really taken, `ts` = when the row applies). Pattern names (also in `flags` as `pattern:<name>`): `night_flow_uplift`, `apparent_loss_widening`, `billing_artifact`, `demand_surge`. Evidence fields include `night_flow_uplift_pct`, `night_flow_cusum_7d`, `apparent_loss_ratio`, `excess_loss_kl_day_est`, `baseline_days`, `observation_age_h`. Stale/estimated data → `status=degraded`, confidence ≤ 0.45.
+
+### Ingest: `server.ingest.validate.ingest_source(source, df, dma_ids, partial=False)`
+Sources: `dma_metrics`, `work_orders`, `pressure_events`. Returns `{accepted, rejected[{row, reason}], rows, labels}`; `api_result()` gives the exact `POST /ingest/{source}` body. `labels` (ground_truth_tag) is for offline validation only.
+
 ---
 
 ## b) HTTP API (FastAPI, owner B)
