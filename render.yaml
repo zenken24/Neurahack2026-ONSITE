@@ -1,0 +1,18 @@
+# Render blueprint for the API only (the UI goes to Vercel and forwards /api here).
+# Uses the same image as docker compose. The free plan has no disk, so cases live in /tmp and reset on restart:
+# fine for a demo, not for production. ADMIN_TOKEN is deliberately NOT set (the demo panel sends no token).
+services:
+  - type: web
+    name: nrw-api
+    runtime: docker
+    dockerfilePath: ./deploy/api.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NRW_DB_PATH
+        value: /tmp/nrw.db
+      - key: NRW_AS_OF
+        value: "2025-12-01T18:00:00Z"
+      - key: LOG_LEVEL
+        value: INFO
