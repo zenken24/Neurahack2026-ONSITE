@@ -23,8 +23,8 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 ## §3 Problem statement: Must-not
 
 - [x] R1 (§3): "Must not: prove illegal use" — Resilience & safe behavior (15) — owner A → server/intel/explain.py, fusion.py (wording tested)
-- [ ] R2 (§3): "Must not: … change billing or service automatically" — Resilience & safe behavior (15) — owner B
-- [ ] R3 (§3): "Must not: … control physical valves" — Resilience & safe behavior (15) — owner B
+- [x] R2 (§3): "Must not: … change billing or service automatically" — Resilience & safe behavior (15) — owner B → no billing/service endpoints exist; API only reads data and records human case actions
+- [x] R3 (§3): "Must not: … control physical valves" — Resilience & safe behavior (15) — owner B → no valve/actuator control anywhere; next_step is advice text for a human
 - [x] R4 (§3): "Must not: … show high confidence on stale or missing data." — Resilience & safe behavior (15) — owner A → server/intel/fusion.py (F2, F9; test_fusion_rank.py)
 
 ## §6 Functional expectations
@@ -36,7 +36,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [x] R9 (§6): "Mandatory | Case workflow: assign → act → resolve/escalate with visible status" — Operator app & case workflow (20) — owner B → server/api/cases.py, web/src/CasePanel.jsx
 - [x] R10 (§6): "Mandatory | Operator-facing application (working UI; not submission by notebook alone)" — Operator app & case workflow (20) — owner B → web/src (React UI; queue is mock until intel.rank ships)
 - [x] R11 (§6): "Mandatory | Meaningful AI / ML / NLP / statistics / optimization (not decorative)" — Intelligence & fusion (25) — owner A → server/intel/fusion.py, temporal.py, reports.py
-- [ ] R12 (§6): "Mandatory | Reproducible deploy, observability, resilience demo, load-test evidence" — Deployment, observability & load test (15) — owner B
+- [x] R12 (§6): "Mandatory | Reproducible deploy, observability, resilience demo, load-test evidence" — Deployment, observability & load test (15) — owner B → deploy/docker-compose.yml, /health + /metrics, docs/RESILIENCE.md, docs/LOADTEST.md
 - [x] R13 (§6): "Recommended | Map or ward context" — Operator app & case workflow (20) — owner B → web/src/MapView.jsx, GET /map
 - [x] R14 (§6): "Recommended | … citizen report NLP (BN/EN)" — Intelligence & fusion (25) — owner A → server/intel/reports.py
 - [x] R15 (§6): "Recommended | … Bengali/Banglish alert sample" — Operator app & case workflow (20) — owner A → server/intel/explain.py, reports.py
@@ -78,7 +78,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 
 - [x] R40 (§11): "Deploy | Reproducible launch with one documented command or short documented sequence: docker compose up, Kubernetes (manifests, Helm chart or Kustomize, e.g. on kind, minikube or k3s), or an equivalent. Document prerequisites, how to load the Data_Pack, and how to confirm health" — Deployment, observability & load test (15) — owner B → deploy/docker-compose.yml (one command, verified up + healthy)
 - [x] R41 (§11): "Observe | Health and logs or metrics (API, ingest, intelligence workers); fusion/case events logged" — Deployment, observability & load test (15) — owner B → GET /health, GET /metrics (Prometheus), JSON logs incl. fusion/case events
-- [ ] R42 (§11): "Load | Test one meaningful path (prioritization API, ingest, or dashboard backend); report latency/errors at modest concurrency" — Deployment, observability & load test (15) — owner B
+- [x] R42 (§11): "Load | Test one meaningful path (prioritization API, ingest, or dashboard backend); report latency/errors at modest concurrency" — Deployment, observability & load test (15) — owner B → deploy/locustfile.py + deploy/loadtest.sh; GET /queue at 10/25/50 users, 0 errors (docs/LOADTEST.md)
 - [x] R43 (§11): "Hygiene | No hard-coded secrets; validate input; redact PII in logs" — Deployment, observability & load test (15) — owner B → ADMIN_TOKEN from env only; pydantic + size limits on input; text_norm.redact on audit notes
 
 ## §12 Data pack: known data quirks (one R each)
@@ -109,15 +109,15 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [x] R61 (§13): "4. Evidence for ≥3 intelligence roles and validation approach" — Intelligence & fusion (25) — owner A → docs/VALIDATION.md
 - [x] R62 (§13): "5. Operator UI: queue and/or map, cases, explanations" — Operator app & case workflow (20) — owner B → web/src/Queue.jsx, Detail.jsx, CasePanel.jsx (map is T11)
 - [x] R63 (§13): "6. Data note and responsible-design note (human review boundaries)" — Documentation & problem understanding (10) — owner A → docs/DATA_NOTE.md, docs/RESPONSIBLE_DESIGN.md
-- [ ] R64 (§13): "7. Observability evidence (metrics/logs/dashboards)" — Deployment, observability & load test (15) — owner B
-- [ ] R65 (§13): "8. Resilience demonstration" — Resilience & safe behavior (15) — owner B
-- [ ] R66 (§13): "9. Load-test method and results" — Deployment, observability & load test (15) — owner B
+- [x] R64 (§13): "7. Observability evidence (metrics/logs/dashboards)" — Deployment, observability & load test (15) — owner B → docs/RESILIENCE.md (metrics excerpt), /metrics, JSON logs; docs/loadtest/server_metrics_after.txt
+- [x] R65 (§13): "8. Resilience demonstration" — Resilience & safe behavior (15) — owner B → docs/RESILIENCE.md (generated by deploy/resilience_demo.py) + UI demo controls
+- [x] R66 (§13): "9. Load-test method and results" — Deployment, observability & load test (15) — owner B → docs/LOADTEST.md + raw CSVs in docs/loadtest/
 - [ ] R67 (§13): "10. Live demonstration ready" — Operator app & case workflow (20) — owner B
 - [x] R68 (§13): "Recommended: automated ingest tests; model/policy version in API; case audit export." — Deployment, observability & load test (15) — owner B → ingest tests, X-Model-Version/X-Policy-Version headers, GET /cases/export.csv
 
 ## §15 Guardrails
 
-- [ ] R69 (§15): "Use synthetic or anonymized identities only in demos." — Resilience & safe behavior (15) — owner B
+- [x] R69 (§15): "Use synthetic or anonymized identities only in demos." — Resilience & safe behavior (15) — owner B → only synthetic Data_Pack IDs; case actors are free-text role names (no PII), notes redacted
 - [x] R70 (§15): "Wording: suspected loss, needs verification, unusual pattern." — Resilience & safe behavior (15) — owner A → server/intel/explain.py (tested)
 - [x] R71 (§15): "No punitive automation. LLM text must cite evidence fields or be labeled generic guidance." — Resilience & safe behavior (15) — owner A → docs/RESPONSIBLE_DESIGN.md (no LLM; templates cite evidence fields)
 - [x] R72 (§15): "Document false positives (e.g. billing spike, demand surge) and limitations honestly." — Documentation & problem understanding (10) — owner A → docs/RESPONSIBLE_DESIGN.md

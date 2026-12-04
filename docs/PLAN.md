@@ -17,8 +17,8 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 | T1 ingest + validation (`server/ingest/validate.py`, `scenarios.py`) | A | **DONE.** schema-driven, `invalid_ingest.csv` → 6 rejects |
 | T2 history generator (`server/ingest/history.py`, `data/`, `docs/DATA_NOTE.md`) | A | **DONE.** 28 d × 8 DMAs, `generated=true`, seeded |
 | T3 Role 1 temporal (`server/intel/temporal.py`) | A | **DONE.** 22 tests pass in total |
-| Compose skeleton (`deploy/`) | B | **DONE (skeleton).** `docker compose config` valid; not yet run (Docker daemon was down) |
-| T7 FastAPI on mock data (`server/api`) | B | **DONE.** `/queue`, `/dma/{id}`, `/dma/{id}/reports`, `/crews`, `/health`; queue falls back to `web/mock.json` until `intel.rank` exists |
+| Compose skeleton (`deploy/`) | B | **DONE.** superseded by T13 (verified up + healthy) |
+| T7 FastAPI on mock data (`server/api`) | B | **DONE.** `/queue`, `/dma/{id}`, `/dma/{id}/reports`, `/crews`, `/health`; now serves real `intel.rank` (T10), mock only if intel cannot load |
 | T8 Queue UI + detail page (`web/`) | B | **DONE.** queue, evidence card, signals-disagree box, sparkline, reports table, Bangla alert, ops strip |
 | T9 Case model + transitions + audit | B | **DONE.** SQLite, state machine, 409 on illegal transition, audit notes redacted; 6 API tests |
 | T4 Role 2 hydraulic (`server/intel/hydraulic.py`) | A | **DONE.** feed discount live 1.0 / stale 0.4 / offline 0.1 |
@@ -29,6 +29,8 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 | T11 map | B | **DONE.** Leaflet: 2 polygons + 8 centroids coloured by rank, dashed = review, critical sites |
 | T12 `/metrics` + JSON logs + `/admin/fail` | B | **DONE.** Prometheus metrics, JSON logs for every logger, toggles for roles/model/db, UI demo controls + banners |
 | T13 Dockerfiles + compose | B | **DONE.** `docker compose -f deploy/docker-compose.yml up --build -d` verified healthy; Prometheus via `--profile observability` |
+| T15 locust + `LOADTEST.md` | B | **DONE.** GET /queue, 10/25/50 users × 60 s on compose: 0 errors, p50 6–8 ms, p95 21–240 ms; raw CSVs in `docs/loadtest/` |
+| T16 resilience demo | B | **DONE.** `deploy/resilience_demo.py` → `docs/RESILIENCE.md`: invalid ingest, role down, model down (snapshot), DB down (read-only), Scenario C stale + no auto-dispatch |
 | Everything else | A/B | TODO (see section 6) |
 
 ---
