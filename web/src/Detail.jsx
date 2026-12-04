@@ -32,6 +32,16 @@ function Sparkline({ metrics }) {
   )
 }
 
+// Several patterns can cite the same role evidence (e.g. night_flow_uplift and apparent_loss_widening both carry
+// the temporal evidence): list each reading once.
+function uniqueEvidence(patterns) {
+  const seen = new Set()
+  return patterns.flatMap((p) => p.evidence).filter((e) => {
+    const k = `${e.field}|${JSON.stringify(e.value)}|${e.source_ts}`
+    return seen.has(k) ? false : seen.add(k)
+  })
+}
+
 // Presentation-only hints; the fusion layer (A) owns the real conflict rules and confidence.
 function disagreements(item) {
   const out = []
@@ -62,13 +72,13 @@ function PriorityCard({ item }) {
         <dt>Evidence</dt>
         <dd>
           <ul className="evlist">
-            {item.patterns.flatMap((p) => p.evidence.map((e, i) => (
-              <li key={p.type + i}>
+            {uniqueEvidence(item.patterns).map((e, i) => (
+              <li key={i}>
                 <code>{e.field}</code> = <b>{fmtVal(e.value)}</b>
                 {e.baseline != null && <span className="muted"> (baseline {fmtVal(e.baseline)})</span>}
                 {e.source_ts && <span className="muted"> @ {fmtTs(e.source_ts)}</span>}
               </li>
-            )))}
+            ))}
           </ul>
         </dd>
         <dt>Ranking factors</dt>
@@ -129,14 +139,17 @@ function RoleTable({ outputs }) {
   )
 }
 
-function Reports({ data }) {
+function Reports({ data, item }) {
   if (!data) return null
   if (!data.reports.length) return <p className="muted">No citizen reports mapped to this DMA.</p>
   const groupSize = Object.fromEntries(data.dedup_groups.map((g) => [g.canonical_id, g.size]))
   return (
     <>
       <p className="muted">
-        {data.reports.length} messages → {data.dedup_groups.length} unique (dedup groups) · as of {fmtTs(data.as_of)}
+        {item?.factors?.raw_reports_6h != null && (
+          <><b>Scoring window (last 6 h): {item.factors.raw_reports_6h} messages → {item.factors.unique_reports_6h} unique.</b>{' '}</>
+        )}
+        Table: all {data.reports.length} reports mapped to this DMA → {data.dedup_groups.length} unique (dedup groups) · as of {fmtTs(data.as_of)}
       </p>
       <table className="reports">
         <thead><tr><th>Time</th><th>Channel</th><th>Lang (label → detected)</th><th>Issue</th><th>Located by</th><th>Dup group</th><th>Text (redacted)</th></tr></thead>
@@ -190,7 +203,7 @@ export default function Detail({ dmaId, item, offline, dbDown, tick, onChanged }
           <CasePanel dmaId={dmaId} cases={dma.cases} defaultNextStep={item?.next_step} readOnly={dbDown}
                      crewSuggestion={item?.factors?.crew_suggestion}
                      onChanged={() => { load(); onChanged() }} />
-          <div className="card"><h3>Citizen reports</h3><Reports data={reports} /></div>
+          <div className="card"><h3>Citizen reports</h3><Reports data={reports} item={item} /></div>
         </>
       )}
     </section>

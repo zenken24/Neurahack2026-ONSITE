@@ -33,7 +33,28 @@ function Banner({ health, offline }) {
   return out
 }
 
-function OpsStrip({ health }) {
+// Split "not live" into what the operator must act on: stale vs offline feeds, and DMAs with no sensor at all.
+function PressureFeeds({ queue }) {
+  const by = { stale: [], offline: [], none: [] }
+  for (const i of queue) {
+    const f = i.freshness
+    if (f.pressure_status === 'live') continue
+    if (i.factors?.pressure_sensor === false || !f.last_live_at) by.none.push(i.dma_id)
+    else by[f.pressure_status]?.push(`${i.dma_id} (last live ${fmtTs(f.last_live_at).slice(11)})`)
+  }
+  const short = (id) => id.replace('DMA-', '')
+  return (
+    <span>
+      <b>Pressure</b>{' '}
+      {by.stale.length > 0 && <span className="warn">stale: {by.stale.join(', ')} </span>}
+      {by.offline.length > 0 && <span className="error">offline: {by.offline.join(', ')} </span>}
+      {!by.stale.length && !by.offline.length && 'all sensors live '}
+      {by.none.length > 0 && <span className="muted" title={by.none.join(', ')}>· no sensor: {by.none.map(short).join(', ')}</span>}
+    </span>
+  )
+}
+
+function OpsStrip({ health, queue }) {
   if (!health) return null
   const c = health.components
   return (
@@ -42,9 +63,7 @@ function OpsStrip({ health }) {
       <span><b>Queue</b> {c.queue_source}</span>
       <span><b>DB</b> <Dot ok={c.db === 'ok'} />{c.db}</span>
       <span><b>Roles</b> {Object.entries(c.roles).map(([r, s]) => <span key={r} className="role-pill"><Dot ok={s === 'ok'} />{r}</span>)}</span>
-      <span title="stale/offline, or no pressure sensor in the DMA">
-        <b>Pressure not live</b> {c.pressure_feeds_not_live.length ? c.pressure_feeds_not_live.join(', ') : 'none'}
-      </span>
+      <PressureFeeds queue={queue} />
     </div>
   )
 }
@@ -83,7 +102,7 @@ export default function App() {
           <button className={view === 'map' ? 'tab on' : 'tab'} onClick={() => setView('map')}>Map</button>
         </nav>
       </header>
-      <OpsStrip health={health} />
+      <OpsStrip health={health} queue={queue} />
       <Banner health={health} offline={offline} />
       {!offline && <Controls health={health} onChanged={load} />}
       <main className={view === 'map' ? 'main-map' : ''}>
