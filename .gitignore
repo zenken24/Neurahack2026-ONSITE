@@ -10,3 +10,5 @@ web/dist/
 # private understanding notes (not part of the submission)
 PROJECT_EXPLAINED.md
 .impeccable/
+web/.vercel/
+web/vercel.json
