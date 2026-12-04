@@ -92,7 +92,7 @@ def reports_validation() -> dict:
     b = run_reports_role(blind, gaz, master, geo, as_of='2025-12-01T18:00:00Z')
     bann = pd.DataFrame(b['annotated']).set_index('report_id')
     ok = int(sum(bann.loc[r.report_id, 'dma_id'] == r.dma_id_hint for r in hinted.itertuples() if r.report_id in bann.index))
-    unresolved = int(sum(1 for r in hinted.itertuples() if r.report_id in bann.index and not bann.loc[r.report_id, 'dma_id']))
+    unresolved = int(sum(1 for r in hinted.itertuples() if r.report_id in bann.index and (pd.isna(bann.loc[r.report_id, 'dma_id']) or not bann.loc[r.report_id, 'dma_id'])))
     wrong = len(hinted) - ok - unresolved
     return {'labelled_dup_links': len(lab), 'links_recovered': int(linked), 'extra_duplicates_found': extra,
             'language_label_mismatches': int(ann['lang_label_mismatch'].sum()), 'reports': len(ann),
