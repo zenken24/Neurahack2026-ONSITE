@@ -40,7 +40,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [x] R13 (§6): "Recommended | Map or ward context" — Operator app & case workflow (20) — owner B → web/src/MapView.jsx, GET /map
 - [x] R14 (§6): "Recommended | … citizen report NLP (BN/EN)" — Intelligence & fusion (25) — owner A → server/intel/reports.py
 - [x] R15 (§6): "Recommended | … Bengali/Banglish alert sample" — Operator app & case workflow (20) — owner A → server/intel/explain.py, reports.py
-- [ ] R16 (§6): "Optional | Rainfall context, crew scheduling sketch, asset graph" — Intelligence & fusion (25) — owner A
+- [x] R16 (§6): "Optional | Rainfall context, crew scheduling sketch, asset graph" — Intelligence & fusion (25) — owner A → server/intel/impact.py (crew scheduling sketch only: no rainfall context, no asset graph)
 
 ## §7 Intelligence: at least three roles + fusion
 
@@ -51,7 +51,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [x] R21 (§7): "Impact ranker | LightGBM/sklearn; multi-criteria score with constraints" — Intelligence & fusion (25) — owner A → server/intel/impact.py
 - [x] R22 (§7): "Explanation (optional) | Template or RAG/LLM bound to stored metrics (do not invent readings)" — Intelligence & fusion (25) — owner A → server/intel/explain.py
 - [x] R23 (§7): "Fusion (mandatory): a dedicated policy layer combines the outputs of the roles and deals with conflict. For example, if reports spike while SCADA stays flat, it should go verification-first and lower its hydraulic confidence. It then emits a confidence value or review_required." — Intelligence & fusion (25) — owner A → server/intel/fusion.py
-- [ ] R24 (§7): "Not sufficient: a single global anomaly score; static dashboard colors that do not reflect real signals; a chatbot that has nothing to do with the queue." — Intelligence & fusion (25) — owner A
+- [x] R24 (§7): "Not sufficient: a single global anomaly score; static dashboard colors that do not reflect real signals; a chatbot that has nothing to do with the queue." — Intelligence & fusion (25) — owner A → server/intel/fusion.py (four fused roles; queue colours and order come from fused belief; no chatbot)
 
 ## §9 Scenarios
 

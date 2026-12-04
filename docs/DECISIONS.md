@@ -29,3 +29,4 @@ HH:MM — who — what — why
 12:38 — B — T13: api image runs as non-root, chmod a+rX (host dirs are 700); web = vite build + vite preview with /api proxy; Prometheus behind --profile observability — no nginx needed, stays in approved stack
 12:38 — B — test_health rewritten: MDP-007 offline only after Scenario C replay (real rank() baseline has it live) — old test assumed mock data
 12:44 — A — rehearsed B, C, A, D, E and failure switches through the real API; added test_demo_e2e.py and docs/DEMO.md — the demo is now a regression test with real numbers; docker daemon was down so the clean-machine compose run is still open
+13:01 — A — README.md written from commands verified locally (uvicorn path run, compose config validated, docker build not run) — freeze block asks for setup instructions; R59 stays B's to tick
