@@ -1,0 +1,9 @@
+Neurahack2026-main/
+.venv/
+**/node_modules/
+**/__pycache__/
+web/dist/
+var/
+*.pdf
+.git/
+.DS_Store

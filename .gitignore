@@ -5,3 +5,6 @@ Neurahack2026-main/
 __pycache__/
 .venv/
 .env
+var/
+node_modules/
+web/dist/

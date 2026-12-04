@@ -1,0 +1,20 @@
+# Run from the repo root:  docker compose -f deploy/docker-compose.yml up --build
+# UI: http://localhost:5173   API: http://localhost:8000/docs   Health: http://localhost:8000/health
+services:
+  api:
+    build: { context: .., dockerfile: deploy/api.Dockerfile }
+    ports: ["8000:8000"]
+    environment:
+      NRW_DB_PATH: /data/nrw.db
+      NRW_AS_OF: "2025-12-01T18:00:00Z"     # scenario clock (data is from 2025)
+      CORS_ORIGINS: http://localhost:5173
+    volumes: ["nrw-data:/data"]
+  web:
+    build: { context: .., dockerfile: deploy/web.Dockerfile }
+    ports: ["5173:5173"]
+    environment:
+      API_TARGET: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+volumes:
+  nrw-data:

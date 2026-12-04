@@ -8,3 +8,8 @@ HH:MM — who — what — why
 11:58 — A — T2 history generator: 28 d/DMA generated=true, plus 60 labelled episodes — baselines need history; episodes only for offline precision/recall
 11:58 — A — T3 temporal role (median/MAD baseline, CUSUM, apparent-loss ratio, signature classifier) — ground_truth_tag never read; stale data caps confidence 0.45
 11:58 — A — CONTRACT.md: added run_temporal_role and ingest result shapes — additive only, tell B
+12:06 — B — compose skeleton + T7 FastAPI on mock + T8 queue/detail UI + T9 cases/audit (R9, R10, R62) — B builds against web/mock.json until A ships intel.rank(state, as_of); API auto-switches when it exists
+12:06 — B — API pydantic models live in server/api/models.py, not shared server/models.py — keeps B in its own folder; mirrors CONTRACT.md 1:1
+12:06 — B — CONTRACT: added GET /crews — case panel needs crews.csv for the assign dropdown
+12:06 — B — audit ts = wall clock (when the human acted); ranking/roles still use the scenario as_of — audit records real human actions, data clock is 2025
+12:06 — B — added fastapi, uvicorn, pydantic, httpx to server/requirements.txt — httpx is required by FastAPI's TestClient

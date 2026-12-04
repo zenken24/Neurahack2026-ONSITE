@@ -82,6 +82,7 @@ Every response body that carries ranking data includes `model_version` and `poli
 | POST | `/cases` | create a `Case` (from a queue item) |
 | POST | `/cases/{id}/transition` | body `{to, actor, note, assigned_to?}` → updated `Case`; an illegal transition returns 409 |
 | GET  | `/cases/{id}/audit` | `audit[]` |
+| GET  | `/crews` | rows of `crews.csv` (for the assign dropdown; human choice only, never auto-dispatch) |
 | GET  | `/health` | per-component status: api, db, ingest feeds, each role |
 | GET  | `/metrics` | Prometheus text format |
 | POST | `/admin/fail/{role}` | toggles a role to `down` (resilience demo) |

@@ -33,8 +33,8 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [ ] R6 (§6): "Mandatory | ≥2 risk pattern types with evidence (not only threshold coloring)" — Intelligence & fusion (25) — owner A
 - [ ] R7 (§6): "Mandatory | Ranked queue with explicit ranking factors" — Operator app & case workflow (20) — owner A
 - [ ] R8 (§6): "Mandatory | Lower confidence or safe fallback when data is missing, late, or conflicting" — Resilience & safe behavior (15) — owner A
-- [ ] R9 (§6): "Mandatory | Case workflow: assign → act → resolve/escalate with visible status" — Operator app & case workflow (20) — owner B
-- [ ] R10 (§6): "Mandatory | Operator-facing application (working UI; not submission by notebook alone)" — Operator app & case workflow (20) — owner B
+- [x] R9 (§6): "Mandatory | Case workflow: assign → act → resolve/escalate with visible status" — Operator app & case workflow (20) — owner B → server/api/cases.py, web/src/CasePanel.jsx
+- [x] R10 (§6): "Mandatory | Operator-facing application (working UI; not submission by notebook alone)" — Operator app & case workflow (20) — owner B → web/src (React UI; queue is mock until intel.rank ships)
 - [ ] R11 (§6): "Mandatory | Meaningful AI / ML / NLP / statistics / optimization (not decorative)" — Intelligence & fusion (25) — owner A
 - [ ] R12 (§6): "Mandatory | Reproducible deploy, observability, resilience demo, load-test evidence" — Deployment, observability & load test (15) — owner B
 - [ ] R13 (§6): "Recommended | Map or ward context" — Operator app & case workflow (20) — owner B
@@ -107,7 +107,7 @@ Tick `[x]` only when the requirement is met in code, and point to the file.
 - [ ] R59 (§13): "2. Setup and deployment instructions (dependencies, how to run)" — Documentation & problem understanding (10) — owner B
 - [ ] R60 (§13): "3. Architecture diagram: ingest → roles → fusion → app → monitoring" — Documentation & problem understanding (10) — owner A
 - [ ] R61 (§13): "4. Evidence for ≥3 intelligence roles and validation approach" — Intelligence & fusion (25) — owner A
-- [ ] R62 (§13): "5. Operator UI: queue and/or map, cases, explanations" — Operator app & case workflow (20) — owner B
+- [x] R62 (§13): "5. Operator UI: queue and/or map, cases, explanations" — Operator app & case workflow (20) — owner B → web/src/Queue.jsx, Detail.jsx, CasePanel.jsx (map is T11)
 - [ ] R63 (§13): "6. Data note and responsible-design note (human review boundaries)" — Documentation & problem understanding (10) — owner A
 - [ ] R64 (§13): "7. Observability evidence (metrics/logs/dashboards)" — Deployment, observability & load test (15) — owner B
 - [ ] R65 (§13): "8. Resilience demonstration" — Resilience & safe behavior (15) — owner B

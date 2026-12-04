@@ -17,6 +17,10 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 | T1 ingest + validation (`server/ingest/validate.py`, `scenarios.py`) | A | **DONE.** schema-driven, `invalid_ingest.csv` → 6 rejects |
 | T2 history generator (`server/ingest/history.py`, `data/`, `docs/DATA_NOTE.md`) | A | **DONE.** 28 d × 8 DMAs, `generated=true`, seeded |
 | T3 Role 1 temporal (`server/intel/temporal.py`) | A | **DONE.** 22 tests pass in total |
+| Compose skeleton (`deploy/`) | B | **DONE (skeleton).** `docker compose config` valid; not yet run (Docker daemon was down) |
+| T7 FastAPI on mock data (`server/api`) | B | **DONE.** `/queue`, `/dma/{id}`, `/dma/{id}/reports`, `/crews`, `/health`; queue falls back to `web/mock.json` until `intel.rank` exists |
+| T8 Queue UI + detail page (`web/`) | B | **DONE.** queue, evidence card, signals-disagree box, sparkline, reports table, Bangla alert, ops strip |
+| T9 Case model + transitions + audit | B | **DONE.** SQLite, state machine, 409 on illegal transition, audit notes redacted; 6 API tests |
 | Everything else | A/B | TODO (see section 6) |
 
 ---
