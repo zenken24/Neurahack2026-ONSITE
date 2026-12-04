@@ -38,3 +38,4 @@ HH:MM — who — what — why
 13:17 — B — deploy/rehearse.py checks every DEMO.md number through the UI /api proxy, 2 rounds — rehearsal is repeatable and catches drift between DEMO.md and the code
 13:17 — B — UI-only blocker fixes after browser check: dedupe repeated evidence, show 6 h scoring window (10→6) next to the all-time table (11→7), ops strip splits stale / offline / no sensor — the presenter's words must match the screen
 13:17 — B — no case delete endpoint; start the live demo with docker compose down -v && up -d to drop rehearsal cases — no new write paths during the freeze
+14:18 — B — freeze: deploy/README.md runbook (start, clean start, rehearse, failure switches, evidence generators); verified no-Docker path (rehearse.py pass) and Prometheus profile (up=1) — docs only, no code changes during the freeze; README/DEMO fixes reported to A, not edited (A's files)

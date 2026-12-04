@@ -32,6 +32,7 @@ NeuraHack 2026 Final · 7 hours · 2 people (A = Intelligence, B = Platform) · 
 | T15 locust + `LOADTEST.md` | B | **DONE.** GET /queue, 10/25/50 users × 60 s on compose: 0 errors, p50 6–8 ms, p95 21–240 ms; raw CSVs in `docs/loadtest/` |
 | T16 resilience demo | B | **DONE.** `deploy/resilience_demo.py` → `docs/RESILIENCE.md`: invalid ingest, role down, model down (snapshot), DB down (read-only), Scenario C stale + no auto-dispatch |
 | Clean-machine check + rehearsal (B side) | B | **DONE.** fresh clone → no-cache build → healthy in 60 s; `deploy/rehearse.py` B+C ×2 all checks pass; UI screenshots, 0 console errors; fixed: duplicated evidence lines, 6 h window vs table counts, ops strip stale/offline/no-sensor |
+| Freeze (B side) | B | **DONE.** `deploy/README.md` runbook; verified README's no-Docker path (rehearse pass) and `--profile observability` (Prometheus up=1); no code changes |
 | Everything else | A/B | TODO (see section 6) |
 
 ---
