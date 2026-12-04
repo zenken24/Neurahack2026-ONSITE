@@ -25,7 +25,9 @@ BAD_FLAGS = {'stale', 'estimated', 'interpolated'}
 STALE_AFTER_H = 72            # daily data: two missed readings tolerated; older than this vs as_of -> degraded
 NF_UPLIFT_MIN = 0.10          # +10% night flow before it counts as a pattern
 NF_Z_MIN = 3.0
-SURGE_MIN = 0.08              # +8% metered AND inflow = demand surge
+SURGE_MIN = 0.08              # billing-artefact rule: metered up at least this much
+SURGE_REL = 0.04              # demand surge: metered AND inflow each at least +4% ...
+SURGE_Z = 3.0                 # ... AND at least 3 robust spreads above THIS DMA's own baseline
 MAD_FLOOR = 0.02              # MAD never below 2% of the median (short, smooth baselines)
 CUSUM_K, CUSUM_H = 0.5, 4.0
 
@@ -101,9 +103,10 @@ def score_dma(dma_id: str, g: pd.DataFrame, as_of: pd.Timestamp) -> RoleOutput:
             r_med = float(np.median(ratio_hist))
             r_sd = max(float(np.median(np.abs(ratio_hist - r_med))) * 1.4826, 0.005)
             al_z = (al_ratio - r_med) / r_sd
-            m_med, _ = _robust(pr['metered_consumption_kl'])
-            i_med, _ = _robust(pr['inflow_kl'])
+            m_med, m_sd = _robust(pr['metered_consumption_kl'])
+            i_med, i_sd = _robust(pr['inflow_kl'])
             m_up, i_up = m / m_med - 1, inflow / i_med - 1
+            surge = m_up >= SURGE_REL and i_up >= SURGE_REL and (m - m_med) / m_sd >= SURGE_Z and (inflow - i_med) / i_sd >= SURGE_Z
             evidence += [Evidence('apparent_loss_kl', round(al, 1), round(float(np.median(pr['inflow_kl'] - pr['metered_consumption_kl'])), 1), src),
                          Evidence('apparent_loss_ratio', round(al_ratio, 3), round(r_med, 3), src),
                          Evidence('apparent_loss_z', round(al_z, 2), 0.0, src),
@@ -112,9 +115,9 @@ def score_dma(dma_id: str, g: pd.DataFrame, as_of: pd.Timestamp) -> RoleOutput:
             batch = 'billing_batch' in flags_last
             if batch or (m_up >= SURGE_MIN and abs(i_up) < 0.03 and al < 0):
                 patterns.append('billing_artifact')
-            elif m_up >= SURGE_MIN and i_up >= SURGE_MIN and nf_up < NF_UPLIFT_MIN:
+            elif surge and nf_up < NF_UPLIFT_MIN:
                 patterns.append('demand_surge')
-            elif m_up >= SURGE_MIN and i_up >= SURGE_MIN and 'night_flow_uplift' in patterns:
+            elif surge and 'night_flow_uplift' in patterns:
                 patterns.append('demand_surge')      # multi-cause (Scenario D): heat + leak together
             if al_z >= 3 and al_ratio > r_med + 0.03 and 'billing_artifact' not in patterns and 'demand_surge' not in patterns:
                 patterns.append('apparent_loss_widening')
@@ -128,8 +131,11 @@ def score_dma(dma_id: str, g: pd.DataFrame, as_of: pd.Timestamp) -> RoleOutput:
             evidence.append(Evidence('excess_loss_kl_day_est', round((nf - nf_med) * 24, 1), 0.0, src))
 
     if 'billing_artifact' in patterns:
-        physical *= 0.2
-        flags.append('billing_artifact_suppressed')
+        if 'night_flow_uplift' in patterns:
+            flags.append('billing_artifact_with_night_flow_uplift')   # billing never moves night flow: keep that evidence
+        else:
+            physical *= 0.2
+            flags.append('billing_artifact_suppressed')
     score = float(min(1.0, physical))
 
     # confidence: baseline depth, then data-quality caps (never high on stale/missing data)

@@ -64,7 +64,7 @@ def alert_bn(dma_id, fused, roles, reports_alert: str | None) -> str:
         parts.append(reports_alert)
     up = _ev(roles.get('temporal'), 'night_flow_uplift_pct')
     pats = {f.split(':', 1)[1] for f in (roles.get('temporal') or {'flags': []})['flags'] if f.startswith('pattern:')}
-    if 'billing_artifact' in pats:
+    if 'billing_artifact' in pats and 'night_flow_uplift' not in pats:
         parts.append(f'{dma_id}: বিলিং ব্যাচের কারণে ব্যবহার বেশি দেখাচ্ছে; সম্ভবত তথ্যগত সমস্যা, পানি ক্ষতি নয়। মিটার/বিলিং যাচাই প্রয়োজন।')
     elif up and up['value'] and up['value'] > 0 and 'night_flow_uplift' in pats:
         parts.append(f"{dma_id}: রাতের প্রবাহ স্বাভাবিকের চেয়ে {to_bn_digits(round(up['value']))}% বেশি; সন্দেহজনক পানি ক্ষতি, যাচাই প্রয়োজন।")

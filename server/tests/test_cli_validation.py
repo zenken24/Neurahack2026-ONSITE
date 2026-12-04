@@ -39,5 +39,22 @@ def test_only_validation_and_ingest_touch_ground_truth_labels():
         txt = f.read_text()
         if f.name not in allowed:
             assert not re.search(r"""['\"]ground_truth""", txt), f.name     # column access, not docstring mentions
-        if f.name != 'validation.py':
+        if f.name not in ('validation.py', 'robustness.py'):          # both are offline-only
             assert not re.search(r'import validation|from \.validation|intel\.validation', txt), f.name
+
+
+def test_ranker_never_imports_the_offline_modules():
+    import server.intel.ranker as r
+    src = pathlib.Path(r.__file__).read_text()
+    assert 'robustness' not in src and 'validation' not in src
+
+
+def test_hard_episodes_and_sweep_smoke():
+    from server.intel import robustness
+    lv, kinds = robustness.hard_validation(n=4)
+    assert set(lv['difficulty']) == {'easy', 'medium', 'hard'} and (lv['precision'] >= 0.9).all()
+    assert set(kinds['kind']) >= {'leak_under_billing', 'leak_plus_heat', 'physical_leak'}
+    sw = robustness.parameter_sweep(draws=3)
+    assert len(sw) == 6 and all(int(h.split('/')[0]) >= 2 for h in sw['held'])        # restores params afterwards
+    from server.intel import fusion
+    assert fusion.PARAMS['clean_N'] == 0.75

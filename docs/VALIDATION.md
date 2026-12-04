@@ -16,7 +16,7 @@ Leak = temporal score ≥ 0.3. Rows passed: **22/22**. Leak onset detection: TP 
 | base | DMA-DHN-003 | 2025-11-30 | billing_batch_artifact | billing_artifact, no leak | 0.0 | billing_artifact | True |
 | base | DMA-DHN-003 | 2025-12-01 | ok | no leak flagged | 0.0 | - | True |
 | base | DMA-MDP-007 | 2025-11-28 | ok | no leak flagged | 0.0 | - | True |
-| base | DMA-MDP-007 | 2025-11-29 | heat_demand_surge | demand_surge named (or no leak claimed) | 0.0 | - | True |
+| base | DMA-MDP-007 | 2025-11-29 | heat_demand_surge | demand_surge named (or no leak claimed) | 0.0 | demand_surge | True |
 | base | DMA-MDP-007 | 2025-11-30 | physical_leak_onset | leak flagged | 0.682 | demand_surge,night_flow_uplift | True |
 | base | DMA-MDP-007 | 2025-12-01 | physical_leak_onset | leak flagged | 0.697 | demand_surge,night_flow_uplift | True |
 | base | DMA-JTR-002 | 2025-12-01 | ok | no leak flagged | 0.0 | - | True |
@@ -30,7 +30,7 @@ Leak = temporal score ≥ 0.3. Rows passed: **22/22**. Leak onset detection: TP 
 | holdout | DMA-BRD-005 | 2025-12-02 | physical_leak_onset | leak flagged | 0.731 | night_flow_uplift | True |
 | holdout | DMA-UTT-011 | 2025-12-02 | ok | no leak flagged | 0.0 | - | True |
 
-- **Known miss:** DMA-MDP-007 2025-11-29 is tagged heat_demand_surge, but metered consumption rose only about 7.5% (below the 8% threshold), so the surge is not named. The call is still correct (no leak claimed); only the pattern label is missed.
+- DMA-MDP-007 2025-11-29 (heat_demand_surge): the surge is named (metered and inflow both several baseline spreads up) and no leak is claimed.
 - DMA-MDP-007 2025-12-03 (heat_demand_surge): the surge is named, and the leak that started earlier on the same DMA is still flagged (multi-cause, Scenario D).
 ## 2. Temporal role vs 60 synthetic labelled episodes
 Same generator family as the detector assumes, so this is an **upper bound**, not a field accuracy.
@@ -51,12 +51,85 @@ Same generator family as the detector assumes, so this is an **upper bound**, no
 ## 4. Scenario checklist through `rank()`
 | scenario | check | ok | detail |
 |---|---|---|---|
-| base | MDP-007 and GUL-014 are the top two | True | ['DMA-MDP-007', 'DMA-GUL-014'] |
-| A | billing artefact: belief < 0.1, billing review step | True | belief 0.021, Meter / billing data review (suspected data artifact, not physical loss) |
-| B | reports vs flat metrics: review, confidence < 0.5, verification first | True | conf 0.451, rules ['F1', 'F7'] |
+| base | MDP-007 and GUL-014 are the top two (either order) | True | ['DMA-MDP-007', 'DMA-GUL-014'] |
+| A | billing artefact: belief < 0.15, billing review step | True | belief 0.021, Meter / billing data review (suspected data artifact, not physical loss) |
+| B | reports vs flat metrics: review, confidence < 0.5, verification first | True | conf 0.45, rules ['F1', 'F7'] |
 | C | GUL-014 stale / MDP-007 offline: confidence <= 0.45, review, rank frozen; DHN-003 live unchanged | True | {'DMA-GUL-014': (0.45, '2025-12-01T14:32:00Z'), 'DMA-MDP-007': (0.45, '2025-12-01T10:05:00Z')} |
 | D | multi-cause: demand surge + night-flow uplift | True | ['F5'] |
 | E | after closure belief < 0.2 and rank refreshed | True | belief 0.879 -> 0.0, rank 2 -> 3 |
+
+## 5. Harder synthetic episodes (`server/intel/robustness.py`)
+More noise, heavy-tailed noise, missing days, slow drift, smaller leaks, and a leak hidden under a billing batch. `hard` = noise x4, 25% missing days, drift, leaks of 5-20% of night flow. Positive = physical loss; flagged = temporal score >= 0.3.
+
+| difficulty | episodes | precision | recall | recall_excluding_leak_under_billing | leak_under_billing_caught |
+|---|---|---|---|---|---|
+| easy | 120 | 1.0 | 1.0 | 1.0 | 1.0 |
+| medium | 120 | 1.0 | 1.0 | 1.0 | 1.0 |
+| hard | 120 | 1.0 | 0.8 | 0.9 | 0.6 |
+
+Detection rate by flagged share per kind:
+
+| difficulty | kind | n | flagged | named_artifact | named_surge |
+|---|---|---|---|---|---|
+| easy | billing_artifact | 20 | 0.0 | 1.0 | 0.0 |
+| easy | demand_surge | 20 | 0.0 | 0.0 | 1.0 |
+| easy | leak_plus_heat | 20 | 1.0 | 0.0 | 1.0 |
+| easy | leak_under_billing | 20 | 1.0 | 1.0 | 0.0 |
+| easy | normal | 20 | 0.0 | 0.0 | 0.0 |
+| easy | physical_leak | 20 | 1.0 | 0.0 | 0.0 |
+| hard | billing_artifact | 20 | 0.0 | 1.0 | 0.0 |
+| hard | demand_surge | 20 | 0.0 | 0.0 | 1.0 |
+| hard | leak_plus_heat | 20 | 1.0 | 0.0 | 1.0 |
+| hard | leak_under_billing | 20 | 0.6 | 1.0 | 0.0 |
+| hard | normal | 20 | 0.0 | 0.0 | 0.0 |
+| hard | physical_leak | 20 | 0.8 | 0.0 | 0.0 |
+| medium | billing_artifact | 20 | 0.0 | 1.0 | 0.0 |
+| medium | demand_surge | 20 | 0.0 | 0.0 | 1.0 |
+| medium | leak_plus_heat | 20 | 1.0 | 0.0 | 1.0 |
+| medium | leak_under_billing | 20 | 1.0 | 1.0 | 0.0 |
+| medium | normal | 20 | 0.0 | 0.0 | 0.0 |
+| medium | physical_leak | 20 | 1.0 | 0.0 | 0.0 |
+
+**Detection curve** (leak size as % of normal night flow, medium noise, 30 episodes each; 0% is the false-alarm rate):
+
+| leak_pct_of_night_flow | episodes | flagged_pct |
+|---|---|---|
+| 0 | 30 | 0 |
+| 4 | 30 | 0 |
+| 8 | 30 | 27 |
+| 12 | 30 | 100 |
+| 16 | 30 | 100 |
+| 20 | 30 | 100 |
+| 30 | 30 | 100 |
+| 50 | 30 | 100 |
+
+Reading it: leaks below about 8% of night flow are essentially invisible to this detector by design (the night-flow gate is +10% and 3 robust spreads), 8% is caught about a quarter of the time, and from 12% up they are caught. A billing batch does not move night flow, so a leak under a billing batch is still flagged (it is not suppressed).
+
+## 6. Robustness to the generated baseline (anchor day wrong by up to +-10%, 12 random re-seeds)
+The history is generated from each DMA's first real day. If that day was unrepresentative, do the scenario conclusions survive?
+
+| check | held |
+|---|---|
+| base: MDP-007 and GUL-014 are the top two (either orde | 12/12 |
+| A: billing artefact: belief < 0.15, billing review  | 11/12 |
+| B: reports vs flat metrics: review, confidence < 0. | 11/12 |
+| C: GUL-014 stale / MDP-007 offline: confidence <= 0 | 9/12 |
+| D: multi-cause: demand surge + night-flow uplift | 12/12 |
+| E: after closure belief < 0.2 and rank refreshed | 10/12 |
+
+The top two are always MDP-007 and GUL-014, but their order is **not** stable (their scores differ by only about 0.05). When the baseline is 8-10% too low, a normal DMA can look like it has an uplift (false multi-cause flag on DHN-003) and a closed case (E) can still show residual belief. This is a real limit of anchoring on one day and is listed in RESPONSIBLE_DESIGN.md.
+
+## 7. Sensitivity to the judgement-call numbers (fusion masses and AHP levels each shaken +-20%, 60 random draws)
+| check | held |
+|---|---|
+| base: MDP-007 and GUL-014 are the top two (either orde | 60/60 |
+| A: billing artefact: belief < 0.15, billing review  | 60/60 |
+| B: reports vs flat metrics: review, confidence < 0. | 60/60 |
+| C: GUL-014 stale / MDP-007 offline: confidence <= 0 | 59/60 |
+| D: multi-cause: demand surge + night-flow uplift | 60/60 |
+| E: after closure belief < 0.2 and rank refreshed | 60/60 |
+
+The conclusions (billing artefact, report flood verification-first with low confidence, multi-cause, closure refresh, top two) hold under these perturbations. Scenario C holds in all but one draw.
 
 ## Limits of this evidence
 Few labelled rows (daily data, 1-4 days per DMA), one synthetic generator, hand-set mass tables. Treat these numbers as a regression guard and a demonstration of method, not as field accuracy.

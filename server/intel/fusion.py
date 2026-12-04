@@ -26,11 +26,20 @@ POLICY_VERSION = 'fusion-ds-v1.0'
 log = logging.getLogger('intel.fusion')
 
 CONF_CAP_DEGRADED = 0.45         # F2
+CONF_CAP_F1 = 0.45               # F1: reports vs flat metrics -> never medium/high confidence
 CONF_CAP_NO_SENSOR = 0.49        # F9: no pressure data for the DMA -> never medium/high
 ROLE_DOWN_PENALTY = 0.15         # F6
 AGREE_BOOST = 0.10               # F4
 CONF_HIGH, CONF_REVIEW = 0.70, 0.50
 REPORTS_HIGH, FLAT_TEMPORAL, FLAT_HYDRAULIC = 0.30, 0.10, 0.20     # F1 thresholds
+
+
+# Every judgement-call number in one place (sensitivity-tested in server/intel/robustness.py)
+PARAMS = {
+    'temporal_L_gain': 1.6, 'temporal_L_cap': 0.95, 'artifact_N': 0.8, 'clean_N': 0.75, 'surge_N': 0.5,
+    'hydraulic_L_gain': 1.4, 'hydraulic_L_cap': 0.9, 'repair_N': 0.6,
+    'reports_L_gain': 1.2, 'reports_L_cap': 0.8,
+}
 
 
 class Mass(NamedTuple):
@@ -79,13 +88,13 @@ def temporal_mass(out: dict) -> Mass:
     if 'no_data' in out['flags'] or 'thin_baseline' in out['flags']:
         return VACUOUS
     pats = _pats(out)
-    L = min(0.95, 1.6 * out['score'])
-    if 'billing_artifact' in pats:
-        N = 0.8                                   # billing artefact: strong evidence of "not a physical loss"
+    L = min(PARAMS['temporal_L_cap'], PARAMS['temporal_L_gain'] * out['score'])
+    if 'billing_artifact' in pats and 'night_flow_uplift' not in pats:
+        N = PARAMS['artifact_N']                  # billing artefact: strong evidence of "not a physical loss"
     elif not pats:
-        N = 0.75 * (1 - out['score'])             # ran on a clean 28-day baseline, nothing unusual
+        N = PARAMS['clean_N'] * (1 - out['score'])  # ran on a clean 28-day baseline, nothing unusual
     elif pats == {'demand_surge'}:
-        N = 0.5                                   # explained by demand
+        N = PARAMS['surge_N']                     # explained by demand
     else:
         N = 0.0
     return _norm(L, N)
@@ -93,15 +102,15 @@ def temporal_mass(out: dict) -> Mass:
 
 def hydraulic_mass(out: dict) -> Mass:
     if 'repair_confirmed' in out['flags'] and 'open_leak_wo' not in out['flags']:
-        return Mass(0.0, 0.6, 0.4)                # a confirmed repair is evidence of N
-    L = min(0.9, 1.4 * out['score'])              # absence of events is NOT evidence of N
+        return Mass(0.0, PARAMS['repair_N'], 1 - PARAMS['repair_N'])   # a confirmed repair is evidence of N
+    L = min(PARAMS['hydraulic_L_cap'], PARAMS['hydraulic_L_gain'] * out['score'])              # absence of events is NOT evidence of N
     return _norm(L, 0.0)
 
 
 def reports_mass(out: dict) -> Mass:
     if out['score'] <= 0:
         return VACUOUS                            # "no reports" is not "role down"
-    return _norm(min(0.8, 1.2 * out['score']), 0.0)
+    return _norm(min(PARAMS['reports_L_cap'], PARAMS['reports_L_gain'] * out['score']), 0.0)
 
 
 MASS_FN = {'temporal': temporal_mass, 'hydraulic': hydraulic_mass, 'reports': reports_mass}
@@ -164,13 +173,16 @@ def fuse(dma_id: str, roles: dict, feed: dict | None) -> dict:
         rules.append('F9')
         conf = min(conf, CONF_CAP_NO_SENSOR)
         caveats.append('No pressure sensor reporting for this DMA: hydraulic evidence is missing, confidence capped')
-    if 'billing_artifact' in pats:                                # F3 (suppression itself happens in temporal)
+    if 'billing_artifact' in pats and 'night_flow_uplift' in pats:
+        caveats.append('A billing batch is present, but night flow also rose (billing does not move night flow): a physical loss is still suspected')
+    elif 'billing_artifact' in pats:                              # F3 (suppression itself happens in temporal)
         rules.append('F3')
         caveats.append('Consumption jump looks like a billing batch (metered up, inflow flat): suspected metering artifact, not physical loss')
     if {'demand_surge', 'night_flow_uplift'} <= pats:             # F5
         rules.append('F5')
         caveats.append('Multiple causes: demand surge together with a suspected physical-loss pattern')
     if f1:
+        conf = min(conf, CONF_CAP_F1)
         caveats.append('Reports spike while DMA metrics stay flat: verification-first, hydraulic confidence lowered')
 
     review = conf < CONF_REVIEW or degraded or f1 or bool(missing)     # F7: low confidence -> human review (PDF section 10)
