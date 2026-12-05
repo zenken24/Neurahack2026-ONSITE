@@ -46,3 +46,4 @@ HH:MM — who — what — why
 15:47 — B (A agreed) — validation.py:95 counts a NaN dma_id as sent-to-review, not wrong (pandas stores missing DMA as NaN; not NaN is False) — RPT-B-0004 was correctly unresolved but counted wrong; pytest now 68/68, VALIDATION.md unchanged (11/1/0)
 15:55 — A (deploy files, at user request) — render.yaml (API on Render free, cases in /tmp) + web/vercel.json.template (UI on Vercel, /api rewritten to the API host); no ADMIN_TOKEN because the demo panel sends none, so anyone with the URL can replay scenarios or toggle failures: demo only
 16:10 — A (at user request) — UI deployed to https://nrw-command-three.vercel.app, /api rewritten to https://nrw-api.onrender.com (free tier: cold start, cases reset); demo only, admin endpoints unauthenticated
+16:30 — A — README: hosted demo, UI guide, evidence summary, 68 tests, new docs rows
